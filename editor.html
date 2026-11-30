@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="FLo2-Xq9_Jt65lmIYWZDK0_jxS2AxNS3k8rT57Fnjq8" />
+    <title>무료 서식 작성기 &amp; 연차 관리 시스템 - 각종양식.kr</title>
+
+    <meta name="description" content="위촉증명서, 재직증명서, 해촉증명서, 경력증명서, 내용증명서, 차용증, 위임장 무료 온라인 작성 및 A4 PDF 저장·인쇄와 입사일 기준 직원 연차 자동 계산기를 바로 이용하세요.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.xn--p39an74bk2bn6d.kr/editor.html">
+
+    <!-- 구글 애드센스 공식 스크립트 -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7434707652698346"
+         crossorigin="anonymous" onerror="window.__adsBlocked=true;"></script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas & jsPDF CDN (1:1 정배율 A4 PDF 출력용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- SheetJS CDN (실제 엑셀 .xlsx 파일 불러오기 & 다중 시트 다운로드용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- 웹폰트 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .a4-page {
+            width: 794px;
+            height: 1123px;
+            min-height: 1123px;
+            max-height: 1123px;
+            padding: 22.5mm 15mm 22.5mm 15mm;
+            margin: 0 auto;
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Noto Serif KR', serif;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform-origin: top center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #333333;
+            font-size: 13.5px;
+        }
+
+        .doc-table th,
+        .doc-table td {
+            border: 1px solid #333333;
+            padding: 0;
+            vertical-align: middle;
+            word-break: keep-all;
+        }
+
+        .doc-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            text-align: center;
+            color: #111827;
+        }
+
+        .doc-cell-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+            min-height: 40px;
+            padding: 7px 11px;
+            line-height: 1.4;
+            box-sizing: border-box;
+        }
+
+        .preview-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            padding-bottom: 1rem;
+        }
+
+        @media screen and (max-width: 1320px) {
+            .a4-page { transform: scale(0.82); margin-bottom: -202px; }
+        }
+        @media screen and (max-width: 1024px) {
+            .a4-page { transform: scale(0.90); margin-bottom: -112px; }
+        }
+        @media screen and (max-width: 768px) {
+            .a4-page { transform: scale(0.62); margin-bottom: -426px; }
+        }
+        @media screen and (max-width: 480px) {
+            .a4-page { transform: scale(0.44); margin-bottom: -628px; }
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body {
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #documentViewLayout {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #documentViewLayout > section:not(.no-print) {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .preview-wrapper {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .a4-page {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                padding: 22.5mm 15mm 22.5mm 15mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                transform: none !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+                break-after: avoid !important;
+                break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="no-print bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 브랜드 로고 클릭 시 메인 랜딩(index.html)으로 이동 -->
+            <a href="index.html" class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-bold text-lg tracking-tight leading-none">각종양식<span class="text-blue-400">.kr</span></div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">무료 민원·업무 서식 &amp; 실무 작성 가이드</p>
+                </div>
+            </a>
+
+            <!-- 메인 카테고리 탭 -->
+            <nav aria-label="주요 서비스 메뉴" class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl flex-wrap">
+                <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition">홈</a>
+                <button type="button" data-tab="인사·노무 서식" onclick="window.switchMainTab('인사·노무 서식')" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">인사·노무 서식</button>
+                <button type="button" data-tab="부동산·민사 서식" onclick="window.switchMainTab('부동산·민사 서식')" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">부동산·민사 서식</button>
+                <button type="button" data-tab="연차 관리 시스템" onclick="window.switchMainTab('연차 관리 시스템')" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">연차 관리 시스템</button>
+                <button type="button" data-tab="이 양식이 필요해!" onclick="window.switchMainTab('이 양식이 필요해!')" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">이 양식이 필요해!</button>
+                <button type="button" id="adminVisitorNavBtn" data-tab="방문자 현황" onclick="window.switchMainTab('방문자 현황')" class="main-tab-btn hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition items-center gap-1">
+                    <span>방문자 현황</span>
+                </button>
+            </nav>
+
+            <!-- 우측 관리자 로그인 / 로그아웃 버튼 -->
+            <div class="flex items-center gap-2">
+                <div id="adminNavLoggedOut">
+                    <button type="button" onclick="window.openAdminLoginModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <span>관리자</span>
+                    </button>
+                </div>
+                <div id="adminNavLoggedIn" class="hidden items-center gap-2">
+                    <span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg text-xs font-bold">관리자 모드</span>
+                    <button type="button" onclick="window.logoutAdminUser()" class="bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-200 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium transition">로그아웃</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하위 문서 양식 선택 서브바 -->
+        <div id="subTemplateBar" class="bg-slate-800/90 border-t border-slate-700/80">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0 mr-1">양식 선택:</span>
+                <div id="subTemplateButtons" class="flex items-center gap-1.5"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 관리자 로그인 시 상단 노란색 UID 배너 -->
+    <div id="adminTopBanner" class="no-print hidden bg-amber-50 border-b border-amber-300 text-amber-950">
+        <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="bg-amber-500 text-white font-bold px-2 py-0.5 rounded">ADMIN</span>
+                <span id="adminEmailLabel" class="font-semibold"></span>
+                <span class="text-amber-900">| UID: <code id="adminUidLabel" class="bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-mono select-all"></code></span>
+                <button type="button" onclick="window.copyAdminUidToClipboard()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-2.5 py-0.5 rounded transition">UID 복사</button>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-[11px] text-amber-800">'이 양식이 필요해!' 게시판 상태 변경·답변·삭제 및 방문자 통계 관리 권한이 활성화되었습니다.</span>
+                <button type="button" onclick="window.logoutAdminUser()" class="text-amber-900 underline font-semibold hover:text-red-700">로그아웃</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- [WORKSPACE 1] 표준 문서 생성기 -->
+    <!-- ===================================================================== -->
+    <main id="documentViewLayout" class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section class="no-print lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h1 class="text-base font-bold text-slate-900">서식 항목 입력</h1>
+                    <p class="text-[11px] text-slate-500 mt-0.5">작성 내용은 서버에 저장되지 않으며 창을 닫으면 즉시 파기됩니다.</p>
+                </div>
+                <span id="selectedTemplateBadge" class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full shrink-0"></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="window.downloadA4Pdf()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>PDF 다운로드</span>
+                </button>
+                <button type="button" onclick="window.printA4Document()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span>인쇄하기</span>
+                </button>
+                <button type="button" onclick="window.resetFormInputs()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-200 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>초기화</span>
+                </button>
+            </div>
+
+            <div id="dynamicFieldsContainer" class="space-y-3"></div>
+
+            <div id="issuerInfoGroup" class="border-t border-slate-100 pt-4 space-y-3">
+                <h2 class="text-xs font-bold text-slate-700">발급 기관 및 대표자 정보</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">회사 / 기관명</label>
+                        <input type="text" id="fieldIssuerOrg" value="주식회사 한국상사" oninput="window.renderLiveA4Preview()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">대표자 / 작성자 성명</label>
+                        <input type="text" id="fieldIssuerRep" value="홍 길 동" oninput="window.renderLiveA4Preview()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">작성 / 발급 일자</label>
+                    <input type="date" id="fieldIssueDate" oninput="window.renderLiveA4Preview()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-slate-700">서명 및 날인 방식 선택</h2>
+                    <span class="text-[11px] text-blue-600 font-medium">모든 양식 자동 규격 적용</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="modeSignBtn" onclick="window.switchSealMode('sign')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">
+                        자필 서명
+                    </button>
+                    <button type="button" id="modeStampBtn" onclick="window.switchSealMode('stamp')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        도장 업로드 (공식 18mm)
+                    </button>
+                </div>
+
+                <div id="signPadSection" class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">아래 칸에 마우스 또는 터치로 서명하세요.</span>
+                        <button type="button" onclick="window.clearSignaturePad()" class="text-[11px] text-red-600 hover:text-red-700 font-semibold underline">지우기</button>
+                    </div>
+                    <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+                        <canvas id="signatureCanvas" width="380" height="120" class="w-full h-28 touch-none cursor-crosshair block"></canvas>
+                    </div>
+                </div>
+
+                <div id="stampUploadSection" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">공식 인감·직인 규격(직경 18mm)으로 정밀 배치됩니다.</span>
+                        <button type="button" id="clearStampBtn" onclick="window.clearStampUpload()" class="hidden text-[11px] text-red-600 hover:text-red-700 font-semibold underline">도장 제거</button>
+                    </div>
+                    <input type="file" id="stampImageInput" accept="image/*" onchange="window.handleStampFileSelect(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" />
+                </div>
+            </div>
+        </section>
+
+        <!-- 우측 A4 라이브 미리보기 -->
+        <section class="lg:col-span-7 flex flex-col items-center">
+            <div class="preview-wrapper">
+                <div id="a4PreviewSheet" class="a4-page">
+                    <div id="previewDocTitle" role="heading" aria-level="2" class="text-[27px] font-bold text-center tracking-[0.22em] text-gray-900 leading-tight shrink-0"></div>
+                    <div id="previewDocTableBox" class="mt-[22.5mm] shrink-0"></div>
+                    <div class="flex-1 flex items-center justify-center text-center px-6 py-4">
+                        <p id="previewDocStatement" class="text-[16px] font-semibold leading-relaxed text-gray-900 whitespace-pre-wrap break-keep tracking-wide"></p>
+                    </div>
+                    <div class="mt-auto shrink-0 text-center space-y-5 pt-2">
+                        <p id="previewDocSubNote" class="text-[12px] text-gray-600 leading-normal break-keep"></p>
+                        <div id="previewDocDate" class="text-[15px] font-semibold tracking-widest text-gray-900"></div>
+
+                        <div class="flex flex-col items-center justify-center space-y-2.5 pt-1">
+                            <div id="previewOrgName" class="text-[16px] font-bold tracking-wider text-gray-900"></div>
+                            <div class="flex items-center justify-center gap-3">
+                                <span id="previewRoleLabel" class="text-[15px] font-semibold text-gray-800">대표자 :</span>
+                                <span id="previewRepName" class="text-[16px] font-bold tracking-widest text-gray-900 min-w-[64px]"></span>
+
+                                <div class="relative w-[68px] h-[68px] flex items-center justify-center overflow-visible">
+                                    <span id="previewSealText" class="text-[13px] text-gray-500 font-medium select-none">(인)</span>
+                                    <img id="previewSignatureImg" alt="자필서명" class="hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[120px] h-[60px] max-w-none object-contain pointer-events-none z-20" />
+                                    <img id="previewStampImg" alt="공식도장" class="hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[68px] h-[68px] aspect-square object-contain pointer-events-none z-10 opacity-95" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 현재 선택된 서식 맞춤형 실무 작성 가이드 카드 -->
+            <article id="activeTemplateGuideCard" class="no-print w-full mt-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">작성 가이드</span>
+                        <h3 id="activeGuideTitle" class="text-base font-bold text-slate-900"></h3>
+                    </div>
+                    <a id="activeGuideDetailLink" href="guide-employment.html" class="text-xs font-bold text-blue-600 hover:underline">심층 백서 전체보기 &rarr;</a>
+                </div>
+                <p id="activeGuideSummary" class="text-xs sm:text-sm text-slate-700 leading-relaxed break-keep"></p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-1.5">
+                        <h4 class="text-xs font-bold text-slate-800">필수 기재 항목 및 작성 요령</h4>
+                        <ul id="activeGuideTips" class="list-disc list-inside text-xs text-slate-600 space-y-1 leading-relaxed break-keep"></ul>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5 space-y-1.5">
+                        <h4 class="text-xs font-bold text-amber-900">법적 효력 및 제출 시 주의사항</h4>
+                        <ul id="activeGuideCautions" class="list-disc list-inside text-xs text-amber-900/90 space-y-1 leading-relaxed break-keep"></ul>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- [WORKSPACE 2] 직원 연차 관리 시스템 -->
+    <!-- ===================================================================== -->
+    <main id="annualLeaveLayout" class="no-print hidden flex-1 max-w-7xl w-full mx-auto p-4 space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">직원 연차 자동 계산 및 관리 시스템</h2>
+                <p class="text-xs text-slate-500 mt-1">입사일과 기준일(오늘)을 기준으로 <strong>누적 연차(총 발생·사용·잔여)</strong>와 <strong>올해 연차(발생·사용·잔여)</strong>를 자동 산출하며 엑셀(.xlsx) 불러오기 및 저장을 지원합니다.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="window.addLeaveEmployee()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm">+ 직원 추가</button>
+                <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" onchange="window.importLeaveExcel(event)" class="hidden" />
+                <button type="button" onclick="document.getElementById('excelUploadInput').click()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    <span>엑셀 파일 불러오기</span>
+                </button>
+                <button type="button" onclick="window.downloadLeaveExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    <span>엑셀 파일 다운로드</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">연차 산정 기준일 (오늘)</label>
+                <input type="date" id="leaveCalcBaseDate" onchange="window.renderAnnualLeaveAll()" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <p class="text-[11px] text-slate-400 mt-1.5">전체 등록 인원: <strong id="leaveStatCount" class="text-slate-700">0명</strong></p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-indigo-200/80 shadow-sm flex flex-col justify-center">
+                <span class="text-xs font-bold text-indigo-700">누적 총 연차 / 누적 사용</span>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="leaveStatCumAccrued" class="text-xl font-bold text-indigo-900">0일</span>
+                    <span class="text-xs text-slate-400">/</span>
+                    <span id="leaveStatCumUsed" class="text-sm font-bold text-amber-600">사용 0일</span>
+                </div>
+                <span class="text-[11px] text-slate-500 mt-0.5">누적 잔여 합계: <strong id="leaveStatCumRemaining" class="text-indigo-700">0일</strong></span>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-blue-200/80 shadow-sm flex flex-col justify-center">
+                <span class="text-xs font-bold text-blue-700"><span id="leaveBaseYearLabel">2026</span>년 올해 발생연차</span>
+                <span id="leaveStatYearAccrued" class="text-xl font-bold text-blue-600 mt-1">0일</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">기준연도 법정 발생 합계</span>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-sm flex flex-col justify-center">
+                <span class="text-xs font-bold text-emerald-700">올해 사용 / 올해 잔여연차</span>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="leaveStatYearRemaining" class="text-xl font-bold text-emerald-600">0일</span>
+                    <span class="text-xs text-slate-400">/</span>
+                    <span id="leaveStatYearUsed" class="text-sm font-bold text-amber-600">사용 0일</span>
+                </div>
+                <span class="text-[11px] text-slate-500 mt-0.5">하단 사용내역 자동 연동</span>
+            </div>
+        </div>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+                <h3 class="text-sm font-bold text-slate-900">1. 직원별 연차 현황 (누적 연차 · 올해 연차 구분)</h3>
+                <a href="guide-annual-leave.html" class="text-[11px] font-bold text-blue-600 hover:underline">근로기준법 제60조 산정 공식 보기 &rarr;</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold">
+                            <th rowspan="2" class="p-2.5 text-center bg-slate-100 text-slate-700 border-r border-slate-200">No</th>
+                            <th rowspan="2" class="p-2.5 bg-slate-100 text-slate-700 border-r border-slate-200">업무 / 부서</th>
+                            <th rowspan="2" class="p-2.5 bg-slate-100 text-slate-700 border-r border-slate-200">성명</th>
+                            <th rowspan="2" class="p-2.5 bg-slate-100 text-slate-700 border-r border-slate-200">입사일</th>
+                            <th rowspan="2" class="p-2.5 text-center bg-slate-100 text-slate-700 border-r border-slate-200">근속기간</th>
+                            <th colspan="3" class="p-2 text-center bg-indigo-50 text-indigo-900 border-r border-slate-200">누적 연차 현황 (입사일~기준일)</th>
+                            <th colspan="3" class="p-2 text-center bg-blue-50 text-blue-900 border-r border-slate-200">올해 연차 현황 (<span class="base-year-txt">2026</span>년)</th>
+                            <th rowspan="2" class="p-2.5 text-center bg-slate-100 text-slate-700">관리</th>
+                        </tr>
+                        <tr class="border-b border-slate-200 text-[11px] font-bold">
+                            <th class="p-2 text-center bg-indigo-50/60 text-indigo-800 border-r border-slate-200">누적 총 연차</th>
+                            <th class="p-2 text-center bg-indigo-50/60 text-amber-800 border-r border-slate-200">누적 사용</th>
+                            <th class="p-2 text-center bg-indigo-50/60 text-indigo-900 border-r border-slate-200">누적 잔여</th>
+                            <th class="p-2 text-center bg-blue-50/60 text-blue-800 border-r border-slate-200">올해 연차</th>
+                            <th class="p-2 text-center bg-blue-50/60 text-amber-800 border-r border-slate-200">올해 사용</th>
+                            <th class="p-2 text-center bg-emerald-50/70 text-emerald-800 border-r border-slate-200">올해 잔여</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaveTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">2. 직원별 연차 사용내역 작성 및 관리</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">아래에서 직원별 연차 사용 내역을 추가·수정하면 위 <strong>누적 사용연차</strong>와 <strong>올해 사용연차</strong>에 즉시 자동 반영됩니다.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="usageFilterEmp" class="text-xs font-semibold text-slate-600">직원 필터:</label>
+                    <select id="usageFilterEmp" onchange="window.renderLeaveUsageTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-semibold text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="ALL">전체 직원 보기</option>
+                    </select>
+                </div>
+            </div>
+
+            <form onsubmit="window.addLeaveUsageRecord(event)" class="p-4 bg-blue-50/40 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">사용일자 <span class="text-red-500">*</span></label>
+                    <input type="text" id="usageDateInput" required placeholder="예: 2026-11-20" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">직원 선택 <span class="text-red-500">*</span></label>
+                    <select id="usageEmpSelect" onchange="window.syncUsageDeptFromEmp()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">업무 / 부서</label>
+                    <input type="text" id="usageDeptInput" placeholder="자동 입력 또는 직접 입력" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">구분</label>
+                    <select id="usageTypeInput" onchange="window.autoSetDeductDays()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        <option value="연차">연차</option>
+                        <option value="반차(오전)">반차(오전)</option>
+                        <option value="반차(오후)">반차(오후)</option>
+                        <option value="병가">병가</option>
+                        <option value="경조사">경조사</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+                <div class="lg:col-span-1">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">차감일수</label>
+                    <input type="number" step="0.5" min="0" id="usageDaysInput" value="1" required class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center font-bold bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="lg:col-span-2">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">사유 및 비고</label>
+                    <input type="text" id="usageReasonInput" placeholder="예: 개인사유, 병원진료" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="lg:col-span-1">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition shadow-sm">+ 등록</button>
+                </div>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="p-2.5 text-center w-12">No</th>
+                            <th class="p-2.5">사용일자</th>
+                            <th class="p-2.5">업무 / 부서</th>
+                            <th class="p-2.5">성명</th>
+                            <th class="p-2.5 text-center">구분</th>
+                            <th class="p-2.5 text-center">차감일수</th>
+                            <th class="p-2.5">사유 및 비고</th>
+                            <th class="p-2.5 text-center w-16">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaveUsageTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- [WORKSPACE 3] '이 양식이 필요해!' 게시판 -->
+    <!-- ===================================================================== -->
+    <main id="requestBoardLayout" class="no-print hidden flex-1 max-w-5xl w-full mx-auto p-4 space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">이 양식이 필요해! (신규 서식 추가 요청 게시판)</h2>
+                <p class="text-xs text-slate-500 mt-1">로그인 없이 필요한 양식을 남겨주시면 순차적으로 제작해 드립니다. 이미 등록된 요청에는 <strong>👍 나도!</strong> 버튼을 눌러 공감해 주세요!</p>
+            </div>
+            <span id="requestCountBadge" class="bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl">총 0건의 요청</span>
+        </div>
+
+        <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">새 양식 추가 요청하기</h3>
+            <form onsubmit="window.submitGuestFormRequest(event)" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">닉네임 (선택)</label>
+                        <input type="text" id="guestAuthorInput" placeholder="익명" maxlength="20" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">필요한 양식명 <span class="text-red-500">*</span></label>
+                        <input type="text" id="guestTitleInput" required placeholder="예: 표준근로계약서, 사직서, 거래명세서, 영수증 등" maxlength="60" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">상세 내용 <span class="text-red-500">*</span></label>
+                    <textarea id="guestContentInput" required rows="3" maxlength="500" placeholder="양식에 들어갔으면 하는 항목이나 사용 용도를 자유롭게 적어주세요. (개인정보 입력 금지)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" id="guestSubmitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-xs transition shadow-sm">요청 등록하기</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-800">접수된 요청 목록</h3>
+                <span class="text-[11px] text-slate-400">실시간 업데이트</span>
+            </div>
+            <div id="requestsListContainer" class="space-y-3">
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">요청 목록을 불러오는 중입니다...</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- [WORKSPACE 4] 관리자 전용 실시간 방문자 현황 대시보드 -->
+    <!-- ===================================================================== -->
+    <main id="visitorStatsLayout" class="no-print hidden flex-1 max-w-7xl w-full mx-auto p-4 space-y-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="bg-amber-500 text-white text-[11px] font-bold px-2 py-0.5 rounded">ADMIN ONLY</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Firebase 실시간 동기화 중</span>
+                    </span>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900">실시간 방문자 현황 및 서식 이용 통계</h2>
+                <p class="text-xs text-slate-500">모든 방문자의 접속 및 서식 이용 기록이 Firebase Firestore(<code class="bg-slate-100 px-1 py-0.5 rounded">visitor_stats</code>)에 실시간으로 집계됩니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="window.openResetStatsModal()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold px-3.5 py-2 rounded-xl transition">오늘 통계 초기화</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-blue-200/80 shadow-sm">
+                <div class="text-xs font-bold text-blue-700">오늘 방문 조회수 (PV)</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                    <span id="statTodayPv" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span class="text-xs text-slate-500">회</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">기준일: <span id="statTodayDateLabel">-</span></p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 shadow-sm">
+                <div class="text-xs font-bold text-emerald-700">오늘 순 방문자 (UV)</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                    <span id="statTodayUv" class="text-2xl font-extrabold text-emerald-700">0</span>
+                    <span class="text-xs text-slate-500">명</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">기기·브라우저별 당일 첫 방문 기준</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-indigo-200/80 shadow-sm">
+                <div class="text-xs font-bold text-indigo-700">최근 7일 누적 조회 (PV)</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                    <span id="statWeekPv" class="text-2xl font-extrabold text-indigo-900">0</span>
+                    <span class="text-xs text-slate-500">회</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">최근 7일 순 방문: <strong id="statWeekUv" class="text-slate-600">0명</strong></p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="text-xs font-bold text-slate-700">전체 누적 조회 (최근 14일)</div>
+                <div class="mt-1.5 flex items-baseline gap-2">
+                    <span id="statTotalPv" class="text-2xl font-extrabold text-slate-900">0</span>
+                    <span class="text-xs text-slate-500">회</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">누적 순 방문: <strong id="statTotalUv" class="text-slate-600">0명</strong></p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <section class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">최근 7일 방문자 추이 그래프</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">일자별 총 조회수(PV) 및 순 방문자(UV) 실시간 막대 차트</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px]">
+                        <span class="flex items-center gap-1 font-semibold text-blue-700"><span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span>조회(PV)</span>
+                        <span class="flex items-center gap-1 font-semibold text-emerald-700"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>순방문(UV)</span>
+                    </div>
+                </div>
+                <div id="weeklyVisitorChart" class="h-56 pt-4 pb-1 px-2 grid grid-cols-7 gap-2 items-end border-b border-slate-200"></div>
+                <div id="weeklyVisitorLabels" class="grid grid-cols-7 gap-2 text-center text-[11px] text-slate-600 font-medium"></div>
+            </section>
+
+            <section class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 class="text-sm font-bold text-slate-900">서식별 실시간 인기 이용 순위</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">서식 열람 및 PDF 저장·인쇄 누적 이용 빈도</p>
+                </div>
+                <div id="popularTemplatesChart" class="space-y-3"></div>
+            </section>
+        </div>
+
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">최근 14일 일자별 방문 통계 상세 내역</h3>
+                <span class="text-[11px] text-slate-500">최신 날짜순 정렬</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="p-3">날짜</th>
+                            <th class="p-3 text-center">요일</th>
+                            <th class="p-3 text-center">페이지 조회수 (PV)</th>
+                            <th class="p-3 text-center">순 방문자 수 (UV)</th>
+                            <th class="p-3 text-center">방문자당 평균 조회</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dailyStatsTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- 관리자 로그인 모달 -->
+    <div id="adminLoginModal" class="no-print fixed inset-0 z-[100] bg-slate-900/60 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">홈페이지 관리자 로그인</h3>
+                <button type="button" onclick="window.closeAdminLoginModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-1">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">관리자 계정으로 인증하면 게시판 관리 및 실시간 방문자 현황을 확인할 수 있습니다.</p>
+
+            <button type="button" onclick="window.signInAdminGoogle()" class="w-full bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 px-4 border border-slate-300 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                </svg>
+                <span>Google 계정으로 관리자 로그인</span>
+            </button>
+
+            <div class="relative flex py-1 items-center">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink mx-2 text-[11px] text-slate-400">또는 이메일 로그인</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <form onsubmit="window.signInAdminEmail(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">관리자 이메일</label>
+                    <input type="email" id="adminEmailField" required placeholder="admin@example.com" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">비밀번호</label>
+                    <input type="password" id="adminPassField" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-xs transition">이메일로 로그인</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 삭제 확인 모달 -->
+    <div id="deleteConfirmModal" class="no-print fixed inset-0 z-[105] bg-slate-900/60 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-slate-200 space-y-4 text-center">
+            <h4 class="text-sm font-bold text-slate-900">요청 게시글 삭제</h4>
+            <p class="text-xs text-slate-500">선택하신 요청 게시글을 영구적으로 삭제하시겠습니까?</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="window.closeDeleteConfirmModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs transition">취소</button>
+                <button type="button" onclick="window.executeDeleteRequest()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-xl text-xs transition">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 통계 초기화 확인 모달 -->
+    <div id="resetStatsConfirmModal" class="no-print fixed inset-0 z-[105] bg-slate-900/60 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl border border-slate-200 space-y-4 text-center">
+            <h4 class="text-sm font-bold text-slate-900">오늘 방문자 통계 초기화</h4>
+            <p class="text-xs text-slate-500">오늘 날짜의 방문 조회수(PV)와 순 방문자(UV) 수치를 0으로 초기화하시겠습니까?</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="window.closeResetStatsModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 rounded-xl text-xs transition">취소</button>
+                <button type="button" onclick="window.executeResetTodayStats()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-xl text-xs transition">초기화</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 안내 푸터 -->
+    <footer class="no-print bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 font-semibold text-slate-700">
+                <a href="index.html" class="hover:text-blue-600 transition">홈</a>
+                <span class="text-slate-300">|</span>
+                <a href="guide-employment.html" class="hover:text-blue-600 transition">실무 가이드</a>
+                <span class="text-slate-300">|</span>
+                <a href="about.html" class="hover:text-blue-600 transition">서비스 소개</a>
+                <span class="text-slate-300">|</span>
+                <a href="terms.html" class="hover:text-blue-600 transition">이용약관 및 면책고지</a>
+                <span class="text-slate-300">|</span>
+                <a href="privacy.html" class="text-blue-700 hover:underline transition">개인정보처리방침</a>
+            </div>
+            <div class="text-[11px] text-slate-400">&copy; 2026 각종양식.kr All rights reserved.</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- [SCRIPT 1] 서식 템플릿 · A4 PDF · 싸인/도장 · 연차 관리 · URL 파라미터 연동 -->
+    <!-- ===================================================================== -->
+    <script>
+        (function () {
+            function escapeHTML(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+            window.escapeHTML = escapeHTML;
+
+            function showToast(msg, type) {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const palette = {
+                    info: 'bg-slate-800 text-white border-slate-700',
+                    success: 'bg-emerald-600 text-white border-emerald-500',
+                    error: 'bg-red-600 text-white border-red-500'
+                };
+                const el = document.createElement('div');
+                el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium transition-opacity duration-300 ' + (palette[type] || palette.info);
+                el.innerText = msg;
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = '0';
+                    setTimeout(function () {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, 300);
+                }, 3200);
+            }
+            window.showToast = showToast;
+
+            const FORM_TEMPLATES = {
+                '인사·노무 서식': [
+                    {
+                        id: 'appointment',
+                        name: '위촉증명서',
+                        isNotice: false,
+                        guideUrl: 'guide-employment.html',
+                        fields: {
+                            '성명': '김 민 수',
+                            '생년월일': '1988. 05. 14.',
+                            '주소': '서울특별시 강남구 테헤란로 123',
+                            '소속 / 부서': '경영지원본부 자문단',
+                            '위촉 직위': '전문 자문위원',
+                            '위촉 기간': '2026. 01. 01. ~ 2026. 12. 31.',
+                            '발급 용도': '기관 제출용'
+                        },
+                        statement: '위 사람은 당사의 규정에 의거하여 위와 같이 위촉되었음을 증명합니다.',
+                        subNote: '본 증명서는 사실과 상위 없음을 확인하며 위 용도에 한하여 유효합니다.',
+                        guide: {
+                            title: '위촉증명서 작성 요령 및 활용 안내',
+                            summary: '위촉증명서는 기업, 학회, 공공기관 또는 단체가 특정인에게 전문 자문, 강사, 위원 등의 직무를 위임하였음을 공식적으로 확인해 주는 문서입니다.',
+                            tips: [
+                                '위촉 직위와 소속 위원회·부서 명칭을 내부 위촉장 내용과 동일하게 기재합니다.',
+                                '위촉 기간의 시작일과 만료일을 명확히 적어 현재 유효한 위촉 상태임을 증빙합니다.',
+                                '발급 용도란에는 제출처 성격에 맞게(예: 공공기관 제출용, 경력 증빙용) 작성합니다.'
+                            ],
+                            cautions: [
+                                '위촉직 계약이 종료된 이후에는 위촉증명서가 아닌 해촉증명서를 발급해야 합니다.',
+                                '기관 대표자 직인(공식 규격 18mm) 또는 서명이 누락되면 공식 증빙 서류로 인정받기 어렵습니다.'
+                            ]
+                        }
+                    },
+                    {
+                        id: 'employment',
+                        name: '재직증명서',
+                        isNotice: false,
+                        guideUrl: 'guide-employment.html',
+                        fields: {
+                            '성명': '이 서 연',
+                            '생년월일': '1992. 09. 21.',
+                            '주소': '경기도 성남시 분당구 판교역로 235',
+                            '소속 부서': '기획마케팅팀',
+                            '직위 / 직급': '과장',
+                            '입사일자': '2021. 03. 02.',
+                            '재직 기간': '2021. 03. 02. ~ 현재 재직 중',
+                            '발급 용도': '금융기관 제출용'
+                        },
+                        statement: '위 사람은 현재 당사에 재직하고 있음을 증명합니다.',
+                        subNote: '본 증명서는 위 기재 사항이 사실과 틀림없음을 확인합니다.',
+                        guide: {
+                            title: '재직증명서 작성 요령 및 은행·관공서 제출 기준',
+                            summary: '재직증명서는 근로자가 발급일 현재 해당 회사에 정상적으로 근무하고 있음을 증명하는 서류로, 시중 은행 대출 심사, 신용카드 발급, 관공서 민원 제출에 활용됩니다.',
+                            tips: [
+                                '성명과 생년월일은 신분증 및 4대보험 가입내역과 일치하도록 기재합니다.',
+                                '입사일자는 실제 근로계약 시작일(4대보험 취득일)을 기준으로 정확히 기입합니다.',
+                                '금융기관 제출 시에는 발급일로부터 1개월 이내의 최신 날짜가 기재된 증명서를 제출해야 합니다.'
+                            ],
+                            cautions: [
+                                '이미 퇴사한 직원은 재직증명서가 아닌 경력증명서를 발급받아야 합니다.',
+                                '허위로 재직사실을 기재하여 금융기관 등에 제출할 경우 법적 책임을 질 수 있습니다.'
+                            ]
+                        }
+                    },
+                    {
+                        id: 'dismissal',
+                        name: '해촉증명서',
+                        isNotice: false,
+                        guideUrl: 'guide-employment.html',
+                        fields: {
+                            '성명': '박 지 훈',
+                            '생년월일': '1985. 11. 03.',
+                            '주소': '서울특별시 송파구 올림픽로 300',
+                            '소속 / 직책': '프리랜서 외부강사',
+                            '위촉 기간': '2024. 03. 01. ~ 2026. 10. 31.',
+                            '해촉 일자': '2026. 10. 31.',
+                            '해촉 사유': '계약 기간 만료',
+                            '발급 용도': '국민연금·건강보험 공단 제출용'
+                        },
+                        statement: '위 사람은 당사와의 위촉 계약이 종료되어 위 일자부로 해촉되었음을 증명합니다.',
+                        subNote: '본 증명서는 건강보험 및 국민연금 자격 변동 신고 등 증빙용으로 발급합니다.',
+                        guide: {
+                            title: '해촉증명서 작성 요령 및 건강보험료 조정 신청 안내',
+                            summary: '프리랜서, 학원강사, 외주 용역자 등 3.3% 사업소득세를 원천징수하던 인력이 계약 종료로 인해 해당 업체와의 위촉 관계가 끝났음을 증명하는 서류입니다.',
+                            tips: [
+                                '위촉 기간과 실제 계약이 종료된 해촉 일자를 정확히 구분하여 기재합니다.',
+                                '해촉 사유에는 계약 기간 만료, 프로젝트 종료, 합의 해지 등 객관적인 사유를 적습니다.',
+                                '발급 기관명(사업자명)과 대표자 성명, 직인이 선명하게 찍혀 있어야 공단에서 정상 접수됩니다.'
+                            ],
+                            cautions: [
+                                '건강보험공단에 해촉증명서를 제출하면 제출일의 다음 달부터 소득 반영이 제외되어 보험료가 조정됩니다.',
+                                '폐업한 업체에서 발급받기 어려운 경우에는 국세청 폐업사실증명원으로 대체할 수 있습니다.'
+                            ]
+                        }
+                    },
+                    {
+                        id: 'career',
+                        name: '경력증명서',
+                        isNotice: false,
+                        guideUrl: 'guide-employment.html',
+                        fields: {
+                            '성명': '최 유 진',
+                            '생년월일': '1990. 02. 18.',
+                            '주소': '인천광역시 연수구 송도과학로 56',
+                            '근무 부서': '기술연구소 개발1팀',
+                            '최종 직위': '선임연구원',
+                            '근무 기간': '2020. 04. 01. ~ 2026. 09. 30.',
+                            '담당 업무': '웹 플랫폼 설계 및 시스템 운영 총괄',
+                            '발급 용도': '경력 증빙 제출용'
+                        },
+                        statement: '위 사람은 당사에서 위와 같이 성실히 근무하였음을 증명합니다.',
+                        subNote: '위 기재 사항은 당사 인사기록부와 일치함을 확인합니다.',
+                        guide: {
+                            title: '경력증명서 작성 요령 및 근로기준법 발급 의무 안내',
+                            summary: '근로자가 재직 중이거나 퇴직한 후 자신의 근무 기간, 최종 직위, 담당 직무를 공식적으로 입증하기 위해 발급받는 문서입니다.',
+                            tips: [
+                                '근무 기간은 최초 입사일부터 최종 퇴사일까지 정확히 기재합니다.',
+                                '담당 업무란은 이직 기업이나 자격 심사 기관에서 경력 연관성을 판단하는 핵심 항목이므로 구체적으로 적습니다.',
+                                '근로기준법 제39조에 따라 퇴직 후 3년 이내에 근로자가 청구하면 사용자는 즉시 발급할 법적 의무가 있습니다.'
+                            ],
+                            cautions: [
+                                '근로기준법상 경력증명서에는 근로자가 요구한 사항만을 기재해야 합니다.',
+                                '폐업으로 전 직장에서 발급이 불가한 경우 국민연금 가입이력증명서로 대체 증빙할 수 있습니다.'
+                            ]
+                        }
+                    }
+                ],
+                '부동산·민사 서식': [
+                    {
+                        id: 'legal_notice',
+                        name: '내용증명서',
+                        isNotice: true,
+                        guideUrl: 'guide-legal-notice.html',
+                        fields: {
+                            '문서 제목': '임대차계약 만료에 따른 보증금 반환 요청의 건',
+                            '발신인 성명': '홍 길 동',
+                            '발신인 연락처': '010-1234-5678',
+                            '발신인 주소': '서울특별시 서초구 서초대로 77길 15, 302호',
+                            '수신인 성명/상호': '김 철 수',
+                            '수신인 연락처': '010-9876-5432',
+                            '수신인 주소': '서울특별시 강남구 역삼로 210, 501호',
+                            '사실관계': '발신인은 2024년 11월 1일 수신인 소유의 위 목적물에 대하여 임대차보증금 금 일억원정(₩100,000,000)에 임대차계약을 체결하고 거주해 왔으며, 계약 만료 3개월 전 갱신 거절 의사를 명확히 통지하였습니다.',
+                            '요구사항': '임대차계약 만료일인 2026년 10월 31일이 경과하였음에도 보증금이 반환되지 않고 있으므로, 본 내용증명 수령일로부터 7일 이내에 발신인 명의 계좌로 보증금 전액을 반환하여 주시기 바랍니다.',
+                            '이행 기한': '본 통지서 수령일로부터 7일 이내',
+                            '미이행 시 조치': '기한 내 이행되지 않을 경우 임차권등기명령 신청 및 보증금반환청구소송 등 일체의 법적 절차를 진행할 예정입니다.'
+                        },
+                        statement: '위와 같이 통지하오니 기한 내 원만히 이행하여 주시기 바랍니다.',
+                        subNote: '본 내용증명은 우체국 내용증명 우편 발송 및 법적 증빙 목적으로 작성되었습니다.',
+                        guide: {
+                            title: '내용증명서 작성 요령 및 우체국 발송 절차',
+                            summary: '내용증명서는 발신인이 수신인에게 어떠한 내용의 문서를 언제 발송했는지를 우체국이 공적으로 증명해 주는 특수취급 우편 제도입니다.',
+                            tips: [
+                                '발신인과 수신인의 성명 및 주소를 정확히 기재해야 반송을 줄일 수 있습니다.',
+                                '사실관계는 날짜, 금액, 계약 내용 등 객관적인 사실을 육하원칙에 따라 간결하게 정리합니다.',
+                                '요구사항과 이행 기한(예: 수령일로부터 7일 이내), 미이행 시 법적 절차를 명확히 밝힙니다.'
+                            ],
+                            cautions: [
+                                '출력 후 동일한 내용 3부를 준비하여 우체국 창구에 제출해야 합니다(수신인·우체국·발신인 각 1부).',
+                                '접수 시 배달증명 부가서비스를 함께 신청해야 수신인 도달 일자를 입증할 수 있습니다.'
+                            ]
+                        }
+                    },
+                    {
+                        id: 'iou',
+                        name: '차용증',
+                        isNotice: false,
+                        guideUrl: 'guide-iou-poa.html',
+                        fields: {
+                            '차용 금액': '금 일천만원정 (₩10,000,000)',
+                            '채무자(빌리는 사람)': '박 현 우 (생년월일: 1989. 07. 12.)',
+                            '채무자 연락처/주소': '010-2222-3333 / 경기도 수원시 영통구 광교중앙로 140',
+                            '채권자(빌려주는 사람)': '정 수 민',
+                            '변제 기일': '2027년 05월 31일',
+                            '이자율 및 지급일': '연 5.0% (매월 말일 채권자 계좌로 지급)',
+                            '변제 방법': '채권자 지정 예금계좌 계좌이체',
+                            '특약 사항': '변제기일 경과 시 기한의 이익을 상실하며 즉시 원리금을 일시 변제함'
+                        },
+                        statement: '위 금액을 채무자가 채권자로부터 틀림없이 차용하였으며, 위 약정 기일 내에 이의 없이 변제할 것을 확약합니다.',
+                        subNote: '후일을 증명하기 위하여 본 차용증을 작성하고 서명·날인합니다.',
+                        guide: {
+                            title: '차용증 작성 요령 및 법적 효력·이자제한법 체크리스트',
+                            summary: '차용증은 채권자와 채무자 사이에 금전을 빌려주고 갚기로 약정한 금전소비대차 계약의 핵심 증거 서류입니다.',
+                            tips: [
+                                '차용 금액은 위변조 방지를 위해 한글과 아라비아 숫자를 함께 병기합니다.',
+                                '채무자의 성명, 생년월일, 연락처, 현주소를 정확히 적고 신분증과 대조합니다.',
+                                '변제 기일과 원리금 입금 계좌번호, 이자 지급일을 구체적으로 명시합니다.'
+                            ],
+                            cautions: [
+                                '이자제한법상 법정 최고이자율은 연 20%이며, 초과 이자 약정은 무효입니다.',
+                                '금전을 전달할 때는 반드시 채무자 본인 명의 계좌로 이체하여 금융 거래 내역을 함께 보관하세요.'
+                            ]
+                        }
+                    },
+                    {
+                        id: 'power_of_attorney',
+                        name: '위임장',
+                        isNotice: false,
+                        guideUrl: 'guide-iou-poa.html',
+                        fields: {
+                            '위임인(본인) 성명': '강 도 윤',
+                            '위임인 생년월일': '1983. 12. 05.',
+                            '위임인 주소': '서울특별시 마포구 월드컵북로 396',
+                            '수임인(대리인) 성명': '한 지 민',
+                            '수임인 생년월일': '1991. 04. 27.',
+                            '수임인 관계/연락처': '배우자 / 010-5555-7777',
+                            '위임 사항': '각종 제증명서 발급 신청 및 수령에 관한 일체의 권한'
+                        },
+                        statement: '위임인은 위 수임인에게 상기 위임 사항에 관한 일체의 권한을 정히 위임합니다.',
+                        subNote: '※ 위임인의 신분증 사본을 함께 첨부하여 제출하시기 바랍니다.',
+                        guide: {
+                            title: '위임장 작성 요령 및 대리인 방문 시 필수 지참 서류',
+                            summary: '위임장은 본인이 직접 처리하기 어려운 관공서 민원 신청, 서류 발급, 계약 체결 등을 대리인에게 위임한다는 의사를 표시하는 문서입니다.',
+                            tips: [
+                                '위임인(본인)과 수임인(대리인)의 성명, 생년월일, 주소, 연락처 및 관계를 명확히 기재합니다.',
+                                '위임 사항란에는 구체적인 업무 내용을 적는 것이 안전합니다.',
+                                '작성일자는 제출일 기준 최근 날짜로 기재하고 위임인의 서명 또는 도장을 날인합니다.'
+                            ],
+                            cautions: [
+                                '대리인 방문 시 위임장 원본과 위임인 신분증 사본, 수임인 신분증을 지참해야 합니다.',
+                                '부동산 등기·인감증명서 대리 발급 등 중요 행위는 인감도장 날인 및 인감증명서 원본이 요구됩니다.'
+                            ]
+                        }
+                    }
+                ]
+            };
+
+            let currentMainTab = '인사·노무 서식';
+            let currentTemplate = FORM_TEMPLATES['인사·노무 서식'][0];
+            let currentFieldData = Object.assign({}, currentTemplate.fields);
+            let currentSealMode = 'sign';
+            let signatureDataUrl = '';
+            let stampDataUrl = '';
+
+            window.switchMainTab = function (tabName, initialTplId) {
+                if (tabName === '방문자 현황' && !window.__isAdminAuthenticated) {
+                    tabName = '인사·노무 서식';
+                }
+                currentMainTab = tabName;
+
+                document.querySelectorAll('.main-tab-btn').forEach(function (btn) {
+                    const isActive = btn.getAttribute('data-tab') === tabName;
+                    const isReq = btn.getAttribute('data-tab') === '이 양식이 필요해!';
+                    const isVisitor = btn.getAttribute('data-tab') === '방문자 현황';
+                    const hiddenClass = (isVisitor && !window.__isAdminAuthenticated) ? ' hidden' : (isVisitor ? ' inline-flex' : '');
+
+                    if (isActive) {
+                        if (isReq) {
+                            btn.className = 'main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition shadow-sm' + hiddenClass;
+                        } else if (isVisitor) {
+                            btn.className = 'main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white transition shadow-sm items-center gap-1' + hiddenClass;
+                        } else {
+                            btn.className = 'main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white transition shadow-sm' + hiddenClass;
+                        }
+                    } else {
+                        if (isReq) {
+                            btn.className = 'main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 hover:bg-slate-700 transition' + hiddenClass;
+                        } else if (isVisitor) {
+                            btn.className = 'main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-slate-700 transition items-center gap-1' + hiddenClass;
+                        } else {
+                            btn.className = 'main-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition' + hiddenClass;
+                        }
+                    }
+                });
+
+                const docLayout = document.getElementById('documentViewLayout');
+                const leaveLayout = document.getElementById('annualLeaveLayout');
+                const boardLayout = document.getElementById('requestBoardLayout');
+                const visitorLayout = document.getElementById('visitorStatsLayout');
+                const subBar = document.getElementById('subTemplateBar');
+
+                if (docLayout) docLayout.classList.add('hidden');
+                if (leaveLayout) leaveLayout.classList.add('hidden');
+                if (boardLayout) boardLayout.classList.add('hidden');
+                if (visitorLayout) visitorLayout.classList.add('hidden');
+                if (subBar) subBar.classList.add('hidden');
+
+                if (tabName === '인사·노무 서식' || tabName === '부동산·민사 서식') {
+                    if (docLayout) docLayout.classList.remove('hidden');
+                    if (subBar) subBar.classList.remove('hidden');
+                    renderSubTemplateButtons(tabName);
+                    const targetTpl = initialTplId || FORM_TEMPLATES[tabName][0].id;
+                    window.selectFormTemplate(targetTpl);
+                } else if (tabName === '연차 관리 시스템') {
+                    if (leaveLayout) leaveLayout.classList.remove('hidden');
+                    window.renderAnnualLeaveAll();
+                } else if (tabName === '이 양식이 필요해!') {
+                    if (boardLayout) boardLayout.classList.remove('hidden');
+                } else if (tabName === '방문자 현황' && window.__isAdminAuthenticated) {
+                    if (visitorLayout) visitorLayout.classList.remove('hidden');
+                    if (typeof window.renderVisitorDashboard === 'function') {
+                        window.renderVisitorDashboard();
+                    }
+                }
+            };
+
+            function renderSubTemplateButtons(category) {
+                const container = document.getElementById('subTemplateButtons');
+                if (!container) return;
+                container.innerHTML = '';
+                (FORM_TEMPLATES[category] || []).forEach(function (tpl) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('data-tpl', tpl.id);
+                    btn.innerText = tpl.name;
+                    btn.onclick = function () { window.selectFormTemplate(tpl.id); };
+                    btn.className = 'sub-tpl-item px-3 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap';
+                    container.appendChild(btn);
+                });
+            }
+
+            window.selectFormTemplate = function (tplId) {
+                const list = FORM_TEMPLATES[currentMainTab] || [];
+                currentTemplate = list.find(function (t) { return t.id === tplId; }) || list[0];
+                currentFieldData = Object.assign({}, currentTemplate.fields);
+
+                document.querySelectorAll('.sub-tpl-item').forEach(function (btn) {
+                    const active = btn.getAttribute('data-tpl') === currentTemplate.id;
+                    btn.className = active
+                        ? 'sub-tpl-item px-3 py-1 rounded-lg text-xs font-bold bg-blue-500 text-white shadow-sm whitespace-nowrap'
+                        : 'sub-tpl-item px-3 py-1 rounded-lg text-xs font-medium bg-slate-700/70 text-slate-300 hover:bg-slate-700 hover:text-white whitespace-nowrap';
+                });
+
+                const badge = document.getElementById('selectedTemplateBadge');
+                if (badge) badge.innerText = currentTemplate.name;
+
+                const issuerGroup = document.getElementById('issuerInfoGroup');
+                if (issuerGroup) {
+                    if (currentTemplate.isNotice) {
+                        issuerGroup.classList.add('hidden');
+                    } else {
+                        issuerGroup.classList.remove('hidden');
+                    }
+                }
+
+                renderDynamicInputFields();
+                window.renderLiveA4Preview();
+                renderActiveTemplateGuide();
+
+                if (typeof window.trackTemplateUsage === 'function') {
+                    window.trackTemplateUsage(currentTemplate.id);
+                }
+            };
+
+            function renderActiveTemplateGuide() {
+                if (!currentTemplate || !currentTemplate.guide) return;
+                const g = currentTemplate.guide;
+                const titleEl = document.getElementById('activeGuideTitle');
+                const sumEl = document.getElementById('activeGuideSummary');
+                const tipsEl = document.getElementById('activeGuideTips');
+                const cautEl = document.getElementById('activeGuideCautions');
+                const linkEl = document.getElementById('activeGuideDetailLink');
+                if (titleEl) titleEl.innerText = g.title;
+                if (sumEl) sumEl.innerText = g.summary;
+                if (tipsEl) tipsEl.innerHTML = g.tips.map(function (t) { return '<li>' + escapeHTML(t) + '</li>'; }).join('');
+                if (cautEl) cautEl.innerHTML = g.cautions.map(function (c) { return '<li>' + escapeHTML(c) + '</li>'; }).join('');
+                if (linkEl && currentTemplate.guideUrl) linkEl.href = currentTemplate.guideUrl;
+            }
+
+            function renderDynamicInputFields() {
+                const container = document.getElementById('dynamicFieldsContainer');
+                if (!container) return;
+                container.innerHTML = '';
+
+                if (currentTemplate.isNotice) {
+                    const issueInput = document.getElementById('fieldIssueDate');
+                    const dateVal = (issueInput && issueInput.value) ? issueInput.value : new Date().toISOString().split('T')[0];
+                    const dateBox = document.createElement('div');
+                    dateBox.innerHTML =
+                        '<label class="block text-xs font-semibold text-slate-700 mb-1">통지(작성) 일자</label>' +
+                        '<input type="date" value="' + escapeHTML(dateVal) + '" onchange="var el=document.getElementById(\'fieldIssueDate\'); if(el) el.value=this.value; window.renderLiveA4Preview();" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">';
+                    container.appendChild(dateBox);
+                }
+
+                Object.keys(currentFieldData).forEach(function (key) {
+                    const wrap = document.createElement('div');
+                    const label = document.createElement('label');
+                    label.className = 'block text-xs font-semibold text-slate-700 mb-1';
+                    label.innerText = key;
+                    wrap.appendChild(label);
+
+                    const isMultiLine = ['사실관계', '요구사항', '미이행 시 조치', '담당 업무', '특약 사항'].indexOf(key) !== -1;
+                    if (isMultiLine) {
+                        const ta = document.createElement('textarea');
+                        ta.rows = 3;
+                        ta.value = currentFieldData[key] || '';
+                        ta.className = 'w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none';
+                        ta.oninput = function (e) {
+                            currentFieldData[key] = e.target.value;
+                            window.renderLiveA4Preview();
+                        };
+                        wrap.appendChild(ta);
+                    } else {
+                        const inp = document.createElement('input');
+                        inp.type = 'text';
+                        inp.value = currentFieldData[key] || '';
+                        inp.className = 'w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none';
+                        inp.oninput = function (e) {
+                            currentFieldData[key] = e.target.value;
+                            window.renderLiveA4Preview();
+                        };
+                        wrap.appendChild(inp);
+                    }
+                    container.appendChild(wrap);
+                });
+            }
+
+            window.resetFormInputs = function () {
+                currentFieldData = Object.assign({}, currentTemplate.fields);
+                renderDynamicInputFields();
+                window.renderLiveA4Preview();
+                showToast('입력 항목이 기본 예시로 초기화되었습니다.', 'info');
+            };
+
+            function makeCellHtml(tag, text, extraStyle, textClass, isLeft) {
+                const justify = isLeft ? 'justify-content: flex-start; text-align: left;' : 'justify-content: center; text-align: center;';
+                const styleAttr = extraStyle ? ' style="' + extraStyle + '"' : '';
+                const clsAttr = textClass ? ' class="' + textClass + '"' : '';
+                return '<' + tag + styleAttr + '><div class="doc-cell-box" style="' + justify + '"><span' + clsAttr + '>' + escapeHTML(text) + '</span></div></' + tag + '>';
+            }
+
+            window.renderLiveA4Preview = function () {
+                const titleEl = document.getElementById('previewDocTitle');
+                if (titleEl) titleEl.innerText = currentTemplate.name;
+
+                const tableBox = document.getElementById('previewDocTableBox');
+                if (tableBox) {
+                    if (currentTemplate.isNotice) {
+                        tableBox.innerHTML =
+                            '<table class="doc-table mb-3" style="font-size: 12.5px;">' +
+                            '<tbody>' +
+                            '<tr>' +
+                                makeCellHtml('th', '제 목', 'width: 90px;', '', false) +
+                                '<td colspan="2"><div class="doc-cell-box" style="justify-content: center; text-align: center;"><span class="font-bold text-[14px]">' + escapeHTML(currentFieldData['문서 제목']) + '</span></div></td>' +
+                            '</tr>' +
+                            '<tr>' +
+                                '<th rowspan="3" style="width: 90px;"><div class="doc-cell-box" style="min-height: 112px;"><span>발 신 인</span></div></th>' +
+                                makeCellHtml('th', '성 명', 'width: 85px;', '', false) +
+                                makeCellHtml('td', currentFieldData['발신인 성명'], '', 'font-semibold', false) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '연 락 처', '', '', false) +
+                                makeCellHtml('td', currentFieldData['발신인 연락처'], '', '', false) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '주 소', '', '', false) +
+                                makeCellHtml('td', currentFieldData['발신인 주소'], '', '', false) +
+                            '</tr>' +
+                            '<tr>' +
+                                '<th rowspan="3" style="width: 90px;"><div class="doc-cell-box" style="min-height: 112px;"><span>수 신 인</span></div></th>' +
+                                makeCellHtml('th', '성명/상호', 'width: 85px;', '', false) +
+                                makeCellHtml('td', currentFieldData['수신인 성명/상호'], '', 'font-semibold', false) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '연 락 처', '', '', false) +
+                                makeCellHtml('td', currentFieldData['수신인 연락처'], '', '', false) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '주 소', '', '', false) +
+                                makeCellHtml('td', currentFieldData['수신인 주소'], '', '', false) +
+                            '</tr>' +
+                            '</tbody>' +
+                            '</table>' +
+                            '<table class="doc-table" style="font-size: 12.5px;">' +
+                            '<tbody>' +
+                            '<tr>' +
+                                makeCellHtml('th', '1. 사실관계', 'width: 115px;', '', false) +
+                                makeCellHtml('td', currentFieldData['사실관계'], '', 'whitespace-pre-wrap leading-snug', true) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '2. 요구사항', '', '', false) +
+                                makeCellHtml('td', currentFieldData['요구사항'], '', 'whitespace-pre-wrap leading-snug', true) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '3. 이행 기한', '', '', false) +
+                                makeCellHtml('td', currentFieldData['이행 기한'], '', 'font-bold text-red-700', false) +
+                            '</tr>' +
+                            '<tr>' +
+                                makeCellHtml('th', '4. 미이행 시 조치', '', '', false) +
+                                makeCellHtml('td', currentFieldData['미이행 시 조치'], '', 'whitespace-pre-wrap leading-snug', true) +
+                            '</tr>' +
+                            '</tbody>' +
+                            '</table>';
+                    } else {
+                        const keys = Object.keys(currentFieldData);
+                        const rows = keys.map(function (k) {
+                            return '<tr>' +
+                                makeCellHtml('th', k, 'width: 165px;', '', false) +
+                                makeCellHtml('td', currentFieldData[k], '', '', false) +
+                                '</tr>';
+                        }).join('');
+                        tableBox.innerHTML = '<table class="doc-table"><tbody>' + rows + '</tbody></table>';
+                    }
+                }
+
+                const stmtEl = document.getElementById('previewDocStatement');
+                if (stmtEl) stmtEl.innerText = currentTemplate.statement;
+
+                const subNoteEl = document.getElementById('previewDocSubNote');
+                if (subNoteEl) subNoteEl.innerText = currentTemplate.subNote;
+
+                const issueInput = document.getElementById('fieldIssueDate');
+                const rawDate = issueInput ? issueInput.value : '';
+                let dateFormatted = '';
+                if (rawDate) {
+                    const p = rawDate.split('-');
+                    dateFormatted = p[0] + '년 ' + parseInt(p[1], 10) + '월 ' + parseInt(p[2], 10) + '일';
+                } else {
+                    const now = new Date();
+                    dateFormatted = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
+                }
+                const dateEl = document.getElementById('previewDocDate');
+                if (dateEl) dateEl.innerText = dateFormatted;
+
+                const orgEl = document.getElementById('previewOrgName');
+                const roleEl = document.getElementById('previewRoleLabel');
+                const repEl = document.getElementById('previewRepName');
+
+                if (currentTemplate.isNotice) {
+                    if (orgEl) orgEl.classList.add('hidden');
+                    if (roleEl) roleEl.innerText = '발신인 :';
+                    if (repEl) repEl.innerText = currentFieldData['발신인 성명'] || '';
+                } else {
+                    if (orgEl) {
+                        orgEl.classList.remove('hidden');
+                        const orgInp = document.getElementById('fieldIssuerOrg');
+                        orgEl.innerText = orgInp ? orgInp.value : '';
+                    }
+                    if (roleEl) roleEl.innerText = '대표자 :';
+                    const repInp = document.getElementById('fieldIssuerRep');
+                    if (repEl) repEl.innerText = repInp ? repInp.value : '';
+                }
+
+                applySealOverlayToPreview();
+            };
+
+            window.switchSealMode = function (mode) {
+                currentSealMode = mode;
+                const signBtn = document.getElementById('modeSignBtn');
+                const stampBtn = document.getElementById('modeStampBtn');
+                const signSec = document.getElementById('signPadSection');
+                const stampSec = document.getElementById('stampUploadSection');
+
+                if (mode === 'sign') {
+                    if (signBtn) signBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+                    if (stampBtn) stampBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    if (signSec) signSec.classList.remove('hidden');
+                    if (stampSec) stampSec.classList.add('hidden');
+                } else {
+                    if (stampBtn) stampBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+                    if (signBtn) signBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    if (stampSec) stampSec.classList.remove('hidden');
+                    if (signSec) signSec.classList.add('hidden');
+                }
+                applySealOverlayToPreview();
+            };
+
+            function applySealOverlayToPreview() {
+                const sigImg = document.getElementById('previewSignatureImg');
+                const stpImg = document.getElementById('previewStampImg');
+                const sealTxt = document.getElementById('previewSealText');
+                if (!sigImg || !stpImg || !sealTxt) return;
+
+                if (currentSealMode === 'sign') {
+                    stpImg.classList.add('hidden');
+                    if (signatureDataUrl) {
+                        sigImg.src = signatureDataUrl;
+                        sigImg.classList.remove('hidden');
+                        sealTxt.classList.add('opacity-40');
+                    } else {
+                        sigImg.classList.add('hidden');
+                        sealTxt.classList.remove('opacity-40');
+                    }
+                } else {
+                    sigImg.classList.add('hidden');
+                    if (stampDataUrl) {
+                        stpImg.src = stampDataUrl;
+                        stpImg.classList.remove('hidden');
+                        sealTxt.classList.add('opacity-40');
+                    } else {
+                        stpImg.classList.add('hidden');
+                        sealTxt.classList.remove('opacity-40');
+                    }
+                }
+            }
+
+            let sigCanvas, sigCtx, isDrawingSig = false;
+
+            function setupSignatureCanvas() {
+                sigCanvas = document.getElementById('signatureCanvas');
+                if (!sigCanvas) return;
+                sigCtx = sigCanvas.getContext('2d');
+                sigCtx.strokeStyle = '#111827';
+                sigCtx.lineWidth = 2.6;
+                sigCtx.lineCap = 'round';
+                sigCtx.lineJoin = 'round';
+
+                const getPos = function (e) {
+                    const rect = sigCanvas.getBoundingClientRect();
+                    const scaleX = sigCanvas.width / rect.width;
+                    const scaleY = sigCanvas.height / rect.height;
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    return { x: (cx - rect.left) * scaleX, y: (cy - rect.top) * scaleY };
+                };
+
+                const startDraw = function (e) {
+                    if (e.cancelable) e.preventDefault();
+                    isDrawingSig = true;
+                    const p = getPos(e);
+                    sigCtx.beginPath();
+                    sigCtx.moveTo(p.x, p.y);
+                };
+                const moveDraw = function (e) {
+                    if (!isDrawingSig) return;
+                    if (e.cancelable) e.preventDefault();
+                    const p = getPos(e);
+                    sigCtx.lineTo(p.x, p.y);
+                    sigCtx.stroke();
+                };
+                const endDraw = function () {
+                    if (!isDrawingSig) return;
+                    isDrawingSig = false;
+                    signatureDataUrl = sigCanvas.toDataURL('image/png');
+                    applySealOverlayToPreview();
+                };
+
+                sigCanvas.addEventListener('mousedown', startDraw);
+                sigCanvas.addEventListener('mousemove', moveDraw);
+                sigCanvas.addEventListener('mouseup', endDraw);
+                sigCanvas.addEventListener('mouseleave', endDraw);
+                sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+                sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+                sigCanvas.addEventListener('touchend', endDraw);
+            }
+
+            window.clearSignaturePad = function () {
+                if (sigCtx && sigCanvas) {
+                    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+                }
+                signatureDataUrl = '';
+                applySealOverlayToPreview();
+            };
+
+            window.handleStampFileSelect = function (e) {
+                const file = e && e.target && e.target.files ? e.target.files[0] : null;
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    stampDataUrl = evt.target.result;
+                    const clearBtn = document.getElementById('clearStampBtn');
+                    if (clearBtn) clearBtn.classList.remove('hidden');
+                    applySealOverlayToPreview();
+                    showToast('도장이 공식 인감 규격(18mm) 크기로 적용되었습니다.', 'success');
+                };
+                reader.readAsDataURL(file);
+            };
+
+            window.clearStampUpload = function () {
+                stampDataUrl = '';
+                const inp = document.getElementById('stampImageInput');
+                const btn = document.getElementById('clearStampBtn');
+                if (inp) inp.value = '';
+                if (btn) btn.classList.add('hidden');
+                applySealOverlayToPreview();
+            };
+
+            window.printA4Document = function () {
+                if (typeof window.trackTemplateUsage === 'function' && currentTemplate) {
+                    window.trackTemplateUsage(currentTemplate.id);
+                }
+                window.print();
+            };
+
+            window.downloadA4Pdf = async function () {
+                const sourceEl = document.getElementById('a4PreviewSheet');
+                if (!sourceEl || !window.html2canvas || !window.jspdf) {
+                    showToast('PDF 생성 모듈을 준비 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
+                    return;
+                }
+
+                showToast('A4 표준 규격 PDF를 생성하고 있습니다...', 'info');
+                if (typeof window.trackTemplateUsage === 'function' && currentTemplate) {
+                    window.trackTemplateUsage(currentTemplate.id);
+                }
+
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch (e) {}
+                }
+
+                const A4_WIDTH = 794;
+                const A4_HEIGHT = 1123;
+
+                const host = document.createElement('div');
+                host.style.position = 'fixed';
+                host.style.left = '0';
+                host.style.top = '0';
+                host.style.width = A4_WIDTH + 'px';
+                host.style.height = A4_HEIGHT + 'px';
+                host.style.margin = '0';
+                host.style.padding = '0';
+                host.style.backgroundColor = '#ffffff';
+                host.style.zIndex = '-9999';
+                host.style.pointerEvents = 'none';
+                host.style.overflow = 'hidden';
+
+                const clone = sourceEl.cloneNode(true);
+                clone.style.transform = 'none';
+                clone.style.margin = '0';
+                clone.style.boxShadow = 'none';
+                clone.style.width = A4_WIDTH + 'px';
+                clone.style.height = A4_HEIGHT + 'px';
+                clone.style.minHeight = A4_HEIGHT + 'px';
+                clone.style.maxHeight = A4_HEIGHT + 'px';
+                clone.style.padding = '22.5mm 15mm 22.5mm 15mm';
+                clone.style.boxSizing = 'border-box';
+
+                clone.querySelectorAll('.doc-cell-box').forEach(function (box) {
+                    box.style.display = 'flex';
+                    box.style.alignItems = 'center';
+                    box.style.width = '100%';
+                    box.style.height = '100%';
+                    box.style.boxSizing = 'border-box';
+                    box.style.padding = '8px 11px';
+                    const spanEl = box.querySelector('span');
+                    if (spanEl) {
+                        spanEl.style.display = 'block';
+                        spanEl.style.lineHeight = '1.35';
+                        spanEl.style.transform = 'translateY(-2.5px)';
+                    }
+                });
+
+                host.appendChild(clone);
+                document.body.appendChild(host);
+
+                try {
+                    const canvas = await window.html2canvas(clone, {
+                        scale: 2,
+                        useCORS: true,
+                        logging: false,
+                        backgroundColor: '#ffffff',
+                        x: 0,
+                        y: 0,
+                        scrollX: 0,
+                        scrollY: 0,
+                        width: A4_WIDTH,
+                        height: A4_HEIGHT,
+                        windowWidth: A4_WIDTH,
+                        windowHeight: A4_HEIGHT
+                    });
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                    const jsPDF = window.jspdf.jsPDF;
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+                    pdf.save(currentTemplate.name + '_각종양식.pdf');
+                    showToast(currentTemplate.name + '_각종양식.pdf 저장이 완료되었습니다.', 'success');
+                } catch (err) {
+                    console.error('PDF generation error:', err);
+                    showToast('PDF 생성 중 오류가 발생했습니다. 다시 시도해 주세요.', 'error');
+                } finally {
+                    if (host.parentNode) {
+                        host.parentNode.removeChild(host);
+                    }
+                }
+            };
+
+            let annualLeaveList = [
+                { id: 101, dept: '총무인사팀', name: '강하늘', joinDate: '2022-04-01' },
+                { id: 102, dept: '기획운영팀', name: '서지혜', joinDate: '2023-03-02' },
+                { id: 103, dept: '재무회계팀', name: '윤도현', joinDate: '2024-06-03' },
+                { id: 104, dept: '고객지원팀', name: '한소라', joinDate: '2025-02-03' },
+                { id: 105, dept: '품질관리팀', name: '임준호', joinDate: '2026-08-03' }
+            ];
+
+            let leaveUsageRecords = [
+                { id: 201, date: '2023-05-12', dept: '총무인사팀', name: '강하늘', type: '연차', days: 1, reason: '개인사유' },
+                { id: 202, date: '2024-08-05~07', dept: '총무인사팀', name: '강하늘', type: '연차', days: 3, reason: '하계휴가' },
+                { id: 203, date: '2026-03-18', dept: '총무인사팀', name: '강하늘', type: '반차(오후)', days: 0.5, reason: '병원진료' },
+                { id: 204, date: '2026-07-24', dept: '총무인사팀', name: '강하늘', type: '연차', days: 1, reason: '가족행사' },
+                { id: 205, date: '2024-11-11', dept: '기획운영팀', name: '서지혜', type: '연차', days: 1, reason: '개인용무' },
+                { id: 206, date: '2026-04-10', dept: '기획운영팀', name: '서지혜', type: '연차', days: 1, reason: '개인사유' },
+                { id: 207, date: '2026-09-14~15', dept: '재무회계팀', name: '윤도현', type: '연차', days: 2, reason: '가을휴가' },
+                { id: 208, date: '2026-06-19', dept: '고객지원팀', name: '한소라', type: '반차(오전)', days: 0.5, reason: '은행업무' },
+                { id: 209, date: '2026-10-16', dept: '품질관리팀', name: '임준호', type: '연차', days: 1, reason: '개인사유' }
+            ];
+
+            function extractYearFromUsageDate(dateStr) {
+                if (dateStr === null || dateStr === undefined) return null;
+                const s = String(dateStr).trim();
+                const m4 = s.match(/(20\d{2})/);
+                if (m4) return parseInt(m4[1], 10);
+                const m2 = s.match(/^(\d{2})[.\-\/]/);
+                if (m2) return 2000 + parseInt(m2[1], 10);
+                return null;
+            }
+
+            function calculateEmployeeLeaveStats(empName, joinDateStr, baseDateStr) {
+                const base = new Date(baseDateStr || new Date().toISOString().split('T')[0]);
+                const targetYear = isNaN(base.getTime()) ? new Date().getFullYear() : base.getFullYear();
+
+                let cumUsed = 0;
+                let yearUsed = 0;
+                const cleanName = String(empName || '').trim();
+                leaveUsageRecords.forEach(function (rec) {
+                    if (String(rec.name || '').trim() === cleanName) {
+                        const d = parseFloat(rec.days) || 0;
+                        cumUsed += d;
+                        const recYear = extractYearFromUsageDate(rec.date);
+                        if (recYear === targetYear) {
+                            yearUsed += d;
+                        }
+                    }
+                });
+
+                if (!joinDateStr || isNaN(base.getTime())) {
+                    return { tenureLabel: '-', cumAccrued: 0, cumUsed: cumUsed, cumRemaining: 0, yearAccrued: 0, yearUsed: yearUsed, yearRemaining: 0 };
+                }
+
+                const join = new Date(joinDateStr);
+                if (isNaN(join.getTime()) || base < join) {
+                    return { tenureLabel: '입사 전', cumAccrued: 0, cumUsed: cumUsed, cumRemaining: 0, yearAccrued: 0, yearUsed: yearUsed, yearRemaining: 0 };
+                }
+
+                let months = (base.getFullYear() - join.getFullYear()) * 12 + (base.getMonth() - join.getMonth());
+                if (base.getDate() < join.getDate()) months--;
+                months = Math.max(0, months);
+
+                const years = Math.floor(months / 12);
+                const remMonths = months % 12;
+                const tenureLabel = years > 0 ? (years + '년 ' + remMonths + '개월') : (remMonths + '개월');
+
+                let cumAccrued = 0;
+                let yearAccrued = 0;
+                if (years < 1) {
+                    cumAccrued = Math.min(11, months);
+                    yearAccrued = 11;
+                } else {
+                    cumAccrued = 11 + (15 * years) + Math.floor(Math.pow(years - 1, 2) / 4);
+                    yearAccrued = Math.min(25, 15 + Math.floor((years - 1) / 2));
+                }
+
+                const cumRemaining = Math.max(0, Number((cumAccrued - cumUsed).toFixed(2)));
+                const yearRemaining = Math.max(0, Number((yearAccrued - yearUsed).toFixed(2)));
+
+                return {
+                    tenureLabel: tenureLabel,
+                    cumAccrued: cumAccrued,
+                    cumUsed: Number(cumUsed.toFixed(2)),
+                    cumRemaining: cumRemaining,
+                    yearAccrued: yearAccrued,
+                    yearUsed: Number(yearUsed.toFixed(2)),
+                    yearRemaining: yearRemaining
+                };
+            }
+
+            window.renderAnnualLeaveAll = function () {
+                window.renderAnnualLeaveTable();
+                syncEmployeeDropdowns();
+                window.renderLeaveUsageTable();
+            };
+
+            window.renderAnnualLeaveTable = function () {
+                const tbody = document.getElementById('leaveTableBody');
+                if (!tbody) return;
+                const baseInput = document.getElementById('leaveCalcBaseDate');
+                const baseDate = (baseInput && baseInput.value) ? baseInput.value : new Date().toISOString().split('T')[0];
+                const baseYear = baseDate.split('-')[0] || String(new Date().getFullYear());
+
+                const yearLabelEl = document.getElementById('leaveBaseYearLabel');
+                if (yearLabelEl) yearLabelEl.innerText = baseYear;
+                document.querySelectorAll('.base-year-txt').forEach(function (el) { el.innerText = baseYear; });
+
+                let sumCumAccrued = 0, sumCumUsed = 0, sumCumRemaining = 0, sumYearAccrued = 0, sumYearUsed = 0, sumYearRemaining = 0;
+
+                tbody.innerHTML = annualLeaveList.map(function (emp, index) {
+                    const st = calculateEmployeeLeaveStats(emp.name, emp.joinDate, baseDate);
+                    sumCumAccrued += st.cumAccrued;
+                    sumCumUsed += st.cumUsed;
+                    sumCumRemaining += st.cumRemaining;
+                    sumYearAccrued += st.yearAccrued;
+                    sumYearUsed += st.yearUsed;
+                    sumYearRemaining += st.yearRemaining;
+
+                    return '<tr class="hover:bg-slate-50 transition">' +
+                        '<td class="p-2 text-center font-semibold text-slate-500 border-r border-slate-100">' + (index + 1) + '</td>' +
+                        '<td class="p-2 border-r border-slate-100"><input type="text" value="' + escapeHTML(emp.dept || '') + '" onchange="window.editLeaveEmployee(' + emp.id + ', \'dept\', this.value)" class="w-24 border border-slate-300 rounded-lg px-2 py-1 text-xs"></td>' +
+                        '<td class="p-2 border-r border-slate-100"><input type="text" value="' + escapeHTML(emp.name) + '" onchange="window.editLeaveEmployee(' + emp.id + ', \'name\', this.value)" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold"></td>' +
+                        '<td class="p-2 border-r border-slate-100"><input type="date" value="' + escapeHTML(emp.joinDate) + '" onchange="window.editLeaveEmployee(' + emp.id + ', \'joinDate\', this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs"></td>' +
+                        '<td class="p-2 text-center font-medium text-slate-600 border-r border-slate-200 whitespace-nowrap">' + st.tenureLabel + '</td>' +
+                        '<td class="p-2 text-center font-bold text-indigo-800 bg-indigo-50/30 border-r border-slate-100">' + st.cumAccrued + '일</td>' +
+                        '<td class="p-2 text-center font-semibold text-amber-700 bg-indigo-50/30 border-r border-slate-100">' + st.cumUsed + '일</td>' +
+                        '<td class="p-2 text-center font-extrabold text-indigo-950 bg-indigo-50/50 border-r border-slate-200">' + st.cumRemaining + '일</td>' +
+                        '<td class="p-2 text-center font-bold text-blue-700 bg-blue-50/30 border-r border-slate-100">' + st.yearAccrued + '일</td>' +
+                        '<td class="p-2 text-center font-semibold text-amber-700 bg-blue-50/30 border-r border-slate-100">' + st.yearUsed + '일</td>' +
+                        '<td class="p-2 text-center font-extrabold text-emerald-700 bg-emerald-50/40 border-r border-slate-200">' + st.yearRemaining + '일</td>' +
+                        '<td class="p-2 text-center"><button type="button" onclick="window.deleteLeaveEmployee(' + emp.id + ')" class="text-red-500 hover:text-red-700 font-bold px-2 py-1 rounded hover:bg-red-50 transition">삭제</button></td>' +
+                        '</tr>';
+                }).join('');
+
+                const setTxt = function (id, txt) { const e = document.getElementById(id); if (e) e.innerText = txt; };
+                setTxt('leaveStatCount', annualLeaveList.length + '명');
+                setTxt('leaveStatCumAccrued', Number(sumCumAccrued.toFixed(1)) + '일');
+                setTxt('leaveStatCumUsed', '사용 ' + Number(sumCumUsed.toFixed(1)) + '일');
+                setTxt('leaveStatCumRemaining', Number(sumCumRemaining.toFixed(1)) + '일');
+                setTxt('leaveStatYearAccrued', Number(sumYearAccrued.toFixed(1)) + '일');
+                setTxt('leaveStatYearUsed', '사용 ' + Number(sumYearUsed.toFixed(1)) + '일');
+                setTxt('leaveStatYearRemaining', Number(sumYearRemaining.toFixed(1)) + '일');
+            };
+
+            function syncEmployeeDropdowns() {
+                const empSelect = document.getElementById('usageEmpSelect');
+                const filterSelect = document.getElementById('usageFilterEmp');
+                if (empSelect) {
+                    const prevVal = empSelect.value;
+                    empSelect.innerHTML = annualLeaveList.map(function (emp) {
+                        return '<option value="' + escapeHTML(emp.name) + '" data-dept="' + escapeHTML(emp.dept || '') + '">' + escapeHTML(emp.name) + ' (' + escapeHTML(emp.dept || '미지정') + ')</option>';
+                    }).join('');
+                    if (prevVal && annualLeaveList.some(function (e) { return e.name === prevVal; })) {
+                        empSelect.value = prevVal;
+                    }
+                    window.syncUsageDeptFromEmp();
+                }
+                if (filterSelect) {
+                    const prevFilter = filterSelect.value || 'ALL';
+                    filterSelect.innerHTML = '<option value="ALL">전체 직원 보기 (' + leaveUsageRecords.length + '건)</option>' +
+                        annualLeaveList.map(function (emp) {
+                            return '<option value="' + escapeHTML(emp.name) + '">' + escapeHTML(emp.name) + '</option>';
+                        }).join('');
+                    filterSelect.value = prevFilter;
+                }
+            }
+
+            window.syncUsageDeptFromEmp = function () {
+                const empSelect = document.getElementById('usageEmpSelect');
+                const deptInput = document.getElementById('usageDeptInput');
+                if (!empSelect || !deptInput) return;
+                const opt = empSelect.options[empSelect.selectedIndex];
+                if (opt) deptInput.value = opt.getAttribute('data-dept') || '';
+            };
+
+            window.autoSetDeductDays = function () {
+                const typeSel = document.getElementById('usageTypeInput');
+                const daysInp = document.getElementById('usageDaysInput');
+                if (!typeSel || !daysInp) return;
+                const val = typeSel.value;
+                if (val === '반차(오전)' || val === '반차(오후)') daysInp.value = '0.5';
+                else if (val === '연차') daysInp.value = '1';
+                else if (val === '병가' || val === '경조사') daysInp.value = '0';
+            };
+
+            window.addLeaveUsageRecord = function (e) {
+                e.preventDefault();
+                const dateEl = document.getElementById('usageDateInput');
+                const empEl = document.getElementById('usageEmpSelect');
+                const deptEl = document.getElementById('usageDeptInput');
+                const typeEl = document.getElementById('usageTypeInput');
+                const daysEl = document.getElementById('usageDaysInput');
+                const reasonEl = document.getElementById('usageReasonInput');
+
+                const dateVal = (dateEl && dateEl.value ? dateEl.value : '').trim();
+                const nameVal = (empEl && empEl.value ? empEl.value : '').trim();
+                const deptVal = (deptEl && deptEl.value ? deptEl.value : '').trim();
+                const typeVal = (typeEl && typeEl.value ? typeEl.value : '연차').trim();
+                const daysVal = parseFloat(daysEl ? daysEl.value : '0');
+                const reasonVal = (reasonEl && reasonEl.value ? reasonEl.value : '').trim();
+
+                if (!dateVal || !nameVal || isNaN(daysVal)) {
+                    showToast('사용일자, 직원, 차감일수를 정확히 입력해 주세요.', 'error');
+                    return;
+                }
+
+                leaveUsageRecords.unshift({ id: Date.now(), date: dateVal, dept: deptVal, name: nameVal, type: typeVal, days: daysVal, reason: reasonVal });
+                if (reasonEl) reasonEl.value = '';
+                window.renderAnnualLeaveAll();
+                showToast(nameVal + ' 님의 연차 사용내역(' + daysVal + '일)이 등록되었습니다.', 'success');
+            };
+
+            window.editLeaveUsageRecord = function (id, field, val) {
+                const rec = leaveUsageRecords.find(function (r) { return r.id === id; });
+                if (!rec) return;
+                rec[field] = val;
+                window.renderAnnualLeaveTable();
+            };
+
+            window.deleteLeaveUsageRecord = function (id) {
+                leaveUsageRecords = leaveUsageRecords.filter(function (r) { return r.id !== id; });
+                window.renderAnnualLeaveAll();
+                showToast('연차 사용내역이 삭제되었습니다.', 'info');
+            };
+
+            window.renderLeaveUsageTable = function () {
+                const tbody = document.getElementById('leaveUsageTableBody');
+                if (!tbody) return;
+                const filterEl = document.getElementById('usageFilterEmp');
+                const filterVal = (filterEl && filterEl.value) ? filterEl.value : 'ALL';
+                const filtered = filterVal === 'ALL' ? leaveUsageRecords : leaveUsageRecords.filter(function (r) { return String(r.name || '').trim() === filterVal; });
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-xs text-slate-400">등록된 연차 사용내역이 없습니다.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = filtered.map(function (rec, idx) {
+                    return '<tr class="hover:bg-slate-50 transition">' +
+                        '<td class="p-2 text-center font-semibold text-slate-500">' + (idx + 1) + '</td>' +
+                        '<td class="p-2"><input type="text" value="' + escapeHTML(rec.date || '') + '" onchange="window.editLeaveUsageRecord(' + rec.id + ', \'date\', this.value)" class="w-32 border border-slate-300 rounded-lg px-2 py-1 text-xs"></td>' +
+                        '<td class="p-2"><input type="text" value="' + escapeHTML(rec.dept || '') + '" onchange="window.editLeaveUsageRecord(' + rec.id + ', \'dept\', this.value)" class="w-24 border border-slate-300 rounded-lg px-2 py-1 text-xs"></td>' +
+                        '<td class="p-2"><input type="text" value="' + escapeHTML(rec.name || '') + '" onchange="window.editLeaveUsageRecord(' + rec.id + ', \'name\', this.value)" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold"></td>' +
+                        '<td class="p-2 text-center">' +
+                            '<select onchange="window.editLeaveUsageRecord(' + rec.id + ', \'type\', this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white">' +
+                                ['연차', '반차(오전)', '반차(오후)', '병가', '경조사', '기타'].map(function (t) {
+                                    return '<option value="' + t + '" ' + (rec.type === t ? 'selected' : '') + '>' + t + '</option>';
+                                }).join('') +
+                            '</select>' +
+                        '</td>' +
+                        '<td class="p-2 text-center"><input type="number" step="0.5" min="0" value="' + (parseFloat(rec.days) || 0) + '" onchange="window.editLeaveUsageRecord(' + rec.id + ', \'days\', parseFloat(this.value))" class="w-16 border border-amber-300 rounded-lg px-2 py-1 text-xs text-center font-bold text-amber-800 bg-amber-50/40"></td>' +
+                        '<td class="p-2"><input type="text" value="' + escapeHTML(rec.reason || '') + '" onchange="window.editLeaveUsageRecord(' + rec.id + ', \'reason\', this.value)" class="w-full min-w-[140px] border border-slate-300 rounded-lg px-2 py-1 text-xs"></td>' +
+                        '<td class="p-2 text-center"><button type="button" onclick="window.deleteLeaveUsageRecord(' + rec.id + ')" class="text-red-500 hover:text-red-700 font-bold px-2 py-1 rounded hover:bg-red-50 transition">삭제</button></td>' +
+                        '</tr>';
+                }).join('');
+            };
+
+            window.addLeaveEmployee = function () {
+                annualLeaveList.push({ id: Date.now(), dept: '신규부서', name: '가상직원' + (annualLeaveList.length + 1), joinDate: new Date().toISOString().split('T')[0] });
+                window.renderAnnualLeaveAll();
+            };
+
+            window.editLeaveEmployee = function (id, field, val) {
+                const item = annualLeaveList.find(function (e) { return e.id === id; });
+                if (!item) return;
+                item[field] = val;
+                window.renderAnnualLeaveAll();
+            };
+
+            window.deleteLeaveEmployee = function (id) {
+                annualLeaveList = annualLeaveList.filter(function (e) { return e.id !== id; });
+                window.renderAnnualLeaveAll();
+            };
+
+            function normalizeExcelDate(val) {
+                if (val === null || val === undefined || val === '') return '';
+                if (typeof val === 'number') {
+                    const utcDays = Math.floor(val - 25569);
+                    const dateObj = new Date(utcDays * 86400 * 1000);
+                    if (!isNaN(dateObj.getTime())) return dateObj.toISOString().split('T')[0];
+                }
+                const s = String(val).trim();
+                const m = s.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+                if (m) return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+                return s;
+            }
+
+            window.importLeaveExcel = function (event) {
+                const file = event && event.target && event.target.files ? event.target.files[0] : null;
+                if (!file || !window.XLSX) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = window.XLSX.read(data, { type: 'array' });
+                        const empSheetName = workbook.SheetNames.find(function (n) { return n.indexOf('연차관리') !== -1; }) || workbook.SheetNames[0];
+                        const empRows = window.XLSX.utils.sheet_to_json(workbook.Sheets[empSheetName], { header: 1, defval: '' });
+                        let headerIdx = empRows.findIndex(function (r) {
+                            return Array.isArray(r) && r.some(function (c) { return String(c).indexOf('이름') !== -1 || String(c).indexOf('성명') !== -1; });
+                        });
+                        if (headerIdx !== -1) {
+                            const headers = empRows[headerIdx].map(function (h) { return String(h).trim(); });
+                            const colDept = headers.findIndex(function (h) { return h.indexOf('업무') !== -1 || h.indexOf('부서') !== -1; });
+                            const colName = headers.findIndex(function (h) { return h.indexOf('이름') !== -1 || h.indexOf('성명') !== -1; });
+                            const colJoin = headers.findIndex(function (h) { return h.indexOf('입사') !== -1; });
+                            const parsedEmployees = [];
+                            for (let i = headerIdx + 1; i < empRows.length; i++) {
+                                const row = empRows[i];
+                                if (!row || !row.length) continue;
+                                const rawName = colName !== -1 ? String(row[colName] || '').trim() : '';
+                                const rawJoin = colJoin !== -1 ? normalizeExcelDate(row[colJoin]) : '';
+                                if (!rawName || rawName === '합계' || !rawJoin) continue;
+                                parsedEmployees.push({ id: Date.now() + i, dept: colDept !== -1 ? String(row[colDept] || '').trim() : '', name: rawName, joinDate: rawJoin });
+                            }
+                            if (parsedEmployees.length > 0) annualLeaveList = parsedEmployees;
+                        }
+                        const usageSheetName = workbook.SheetNames.find(function (n) { return n.indexOf('사용내역') !== -1; }) || workbook.SheetNames[1];
+                        if (usageSheetName && workbook.Sheets[usageSheetName]) {
+                            const usageRows = window.XLSX.utils.sheet_to_json(workbook.Sheets[usageSheetName], { header: 1, defval: '' });
+                            const uHeaderIdx = usageRows.findIndex(function (r) {
+                                return Array.isArray(r) && r.some(function (c) { return String(c).indexOf('사용일자') !== -1 || String(c).indexOf('이름') !== -1 || String(c).indexOf('성명') !== -1; });
+                            });
+                            if (uHeaderIdx !== -1) {
+                                const uHeaders = usageRows[uHeaderIdx].map(function (h) { return String(h).trim(); });
+                                const uDate = uHeaders.findIndex(function (h) { return h.indexOf('일자') !== -1 || h.indexOf('날짜') !== -1; });
+                                const uDept = uHeaders.findIndex(function (h) { return h.indexOf('업무') !== -1 || h.indexOf('부서') !== -1; });
+                                const uName = uHeaders.findIndex(function (h) { return h.indexOf('이름') !== -1 || h.indexOf('성명') !== -1; });
+                                const uType = uHeaders.findIndex(function (h) { return h.indexOf('구분') !== -1; });
+                                const uDays = uHeaders.findIndex(function (h) { return h.indexOf('차감') !== -1 || h.indexOf('일수') !== -1; });
+                                const uReason = uHeaders.findIndex(function (h) { return h.indexOf('사유') !== -1 || h.indexOf('비고') !== -1; });
+                                const parsedUsages = [];
+                                for (let j = uHeaderIdx + 1; j < usageRows.length; j++) {
+                                    const r = usageRows[j];
+                                    if (!r || !r.length) continue;
+                                    const nameStr = uName !== -1 ? String(r[uName] || '').trim() : '';
+                                    const dateStr = uDate !== -1 ? normalizeExcelDate(r[uDate]) : '';
+                                    if (!nameStr && !dateStr) continue;
+                                    parsedUsages.push({
+                                        id: Date.now() + 1000 + j,
+                                        date: dateStr,
+                                        dept: uDept !== -1 ? String(r[uDept] || '').trim() : '',
+                                        name: nameStr,
+                                        type: uType !== -1 && r[uType] ? String(r[uType]).trim() : '연차',
+                                        days: uDays !== -1 ? (parseFloat(r[uDays]) || 0) : 1,
+                                        reason: uReason !== -1 ? String(r[uReason] || '').trim() : ''
+                                    });
+                                }
+                                leaveUsageRecords = parsedUsages;
+                            }
+                        }
+                        window.renderAnnualLeaveAll();
+                        showToast('엑셀 파일(' + file.name + ') 데이터를 성공적으로 불러왔습니다.', 'success');
+                    } catch (err) {
+                        showToast('엑셀 파일을 읽는 중 오류가 발생했습니다.', 'error');
+                    } finally {
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            };
+
+            window.downloadLeaveExcel = function () {
+                if (!window.XLSX) return;
+                const baseInput = document.getElementById('leaveCalcBaseDate');
+                const baseDate = (baseInput && baseInput.value) ? baseInput.value : new Date().toISOString().split('T')[0];
+                const baseYear = baseDate.split('-')[0] || String(new Date().getFullYear());
+
+                const sheet1Data = [['번호', '업무/부서', '성명', '입사일', '근속기간', '누적 총 연차', '누적 사용연차', '누적 잔여연차', baseYear + '년 올해 연차', baseYear + '년 올해 사용', baseYear + '년 올해 잔여']];
+                annualLeaveList.forEach(function (emp, idx) {
+                    const st = calculateEmployeeLeaveStats(emp.name, emp.joinDate, baseDate);
+                    sheet1Data.push([idx + 1, emp.dept || '', emp.name, emp.joinDate, st.tenureLabel, st.cumAccrued, st.cumUsed, st.cumRemaining, st.yearAccrued, st.yearUsed, st.yearRemaining]);
+                });
+
+                const sheet2Data = [['번호', '사용일자', '업무/부서', '성명', '구분', '사용차감일수', '사유 및 비고']];
+                leaveUsageRecords.forEach(function (rec, idx) {
+                    sheet2Data.push([idx + 1, rec.date || '', rec.dept || '', rec.name || '', rec.type || '연차', parseFloat(rec.days) || 0, rec.reason || '']);
+                });
+
+                const wb = window.XLSX.utils.book_new();
+                window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(sheet1Data), '직원 연차관리');
+                window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(sheet2Data), '연차사용내역');
+                window.XLSX.writeFile(wb, '직원_연차관리대장_' + baseDate + '.xlsx');
+                showToast('직원_연차관리대장_' + baseDate + '.xlsx 파일이 다운로드되었습니다.', 'success');
+            };
+
+            function initApplication() {
+                const today = new Date().toISOString().split('T')[0];
+                const issueInput = document.getElementById('fieldIssueDate');
+                if (issueInput) issueInput.value = today;
+                const leaveBaseInput = document.getElementById('leaveCalcBaseDate');
+                if (leaveBaseInput) leaveBaseInput.value = today;
+                const usageDateInput = document.getElementById('usageDateInput');
+                if (usageDateInput) usageDateInput.value = today;
+
+                setupSignatureCanvas();
+                window.renderAnnualLeaveAll();
+
+                // URL 쿼리 파라미터(?tab=...&tpl=...) 처리
+                const params = new URLSearchParams(window.location.search);
+                const tabParam = params.get('tab');
+                const tplParam = params.get('tpl');
+
+                if (tabParam === 'civil') {
+                    window.switchMainTab('부동산·민사 서식', tplParam);
+                } else if (tabParam === 'leave') {
+                    window.switchMainTab('연차 관리 시스템');
+                } else if (tabParam === 'request') {
+                    window.switchMainTab('이 양식이 필요해!');
+                } else {
+                    window.switchMainTab('인사·노무 서식', tplParam);
+                }
+
+                if (typeof window.renderVisitorDashboard === 'function') {
+                    window.renderVisitorDashboard();
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApplication);
+            } else {
+                initApplication();
+            }
+        })();
+    </script>
+
+    <!-- ===================================================================== -->
+    <!-- [SCRIPT 2] Firebase v11.0.2 Modular SDK ('이 양식이 필요해!' & 방문자 통계) -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDNyvXpkLfDXV4E5fMwoWIgREEC-zCrkCE",
+            authDomain: "gakjong-yangsik.firebaseapp.com",
+            projectId: "gakjong-yangsik",
+            storageBucket: "gakjong-yangsik.firebasestorage.app",
+            messagingSenderId: "203854502633",
+            appId: "1:203854502633:web:f4b97bd540687456e86e78",
+            measurementId: "G-947CVHRB4V"
+        };
+
+        let app, auth, db;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (initErr) {
+            console.error("Firebase initialization error:", initErr);
+        }
+
+        let currentAdminUser = null;
+        let allRequests = [];
+        let targetDeleteDocId = null;
+        let firestoreDailyStatsMap = {};
+        let firestoreTemplateCounts = { appointment: 0, employment: 0, dismissal: 0, career: 0, legal_notice: 0, iou: 0, power_of_attorney: 0 };
+        let unsubscribeStatsListener = null;
+        let unsubscribeTemplatesListener = null;
+
+        function getTodayKstDateKey() {
+            const now = new Date();
+            const kst = new Date(now.getTime() + (9 * 60 * 60 * 1000));
+            return kst.toISOString().split('T')[0];
+        }
+
+        function getPastKstDateKeys(daysCount) {
+            const list = [];
+            const now = new Date();
+            const kstNow = new Date(now.getTime() + (9 * 60 * 60 * 1000));
+            for (let i = daysCount - 1; i >= 0; i--) {
+                const d = new Date(kstNow.getTime() - (i * 86400000));
+                list.push(d.toISOString().split('T')[0]);
+            }
+            return list;
+        }
+
+        async function recordRealtimeSiteVisit() {
+            if (!db) return;
+            const todayKey = getTodayKstDateKey();
+            const uvFlagKey = 'gakjong_uv_recorded_' + todayKey;
+            let isFirstVisitToday = false;
+            try {
+                if (!localStorage.getItem(uvFlagKey)) {
+                    isFirstVisitToday = true;
+                    localStorage.setItem(uvFlagKey, '1');
+                }
+            } catch (e) { isFirstVisitToday = true; }
+
+            try {
+                const statRef = doc(db, "visitor_stats", todayKey);
+                const payload = { date: todayKey, pageViews: increment(1), updatedAt: serverTimestamp() };
+                if (isFirstVisitToday) payload.uniqueVisitors = increment(1);
+                await setDoc(statRef, payload, { merge: true });
+            } catch (err) {}
+        }
+
+        window.trackTemplateUsage = async function (templateId) {
+            if (!db || !templateId) return;
+            try {
+                const metaRef = doc(db, "visitor_meta", "templates");
+                await setDoc(metaRef, { [templateId]: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+            } catch (err) {}
+        };
+
+        function startAdminStatsSubscription() {
+            if (!db) return;
+            stopAdminStatsSubscription();
+
+            const statsQuery = query(collection(db, "visitor_stats"), orderBy("date", "desc"), limit(30));
+            unsubscribeStatsListener = onSnapshot(statsQuery, (snapshot) => {
+                const map = {};
+                snapshot.docs.forEach(d => {
+                    const data = d.data();
+                    const key = data.date || d.id;
+                    map[key] = { pv: typeof data.pageViews === 'number' ? data.pageViews : 0, uv: typeof data.uniqueVisitors === 'number' ? data.uniqueVisitors : 0 };
+                });
+                firestoreDailyStatsMap = map;
+                window.renderVisitorDashboard();
+            });
+
+            const tplDocRef = doc(db, "visitor_meta", "templates");
+            unsubscribeTemplatesListener = onSnapshot(tplDocRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    firestoreTemplateCounts = {
+                        appointment: data.appointment || 0, employment: data.employment || 0, dismissal: data.dismissal || 0,
+                        career: data.career || 0, legal_notice: data.legal_notice || 0, iou: data.iou || 0, power_of_attorney: data.power_of_attorney || 0
+                    };
+                    window.renderVisitorDashboard();
+                }
+            });
+        }
+
+        function stopAdminStatsSubscription() {
+            if (unsubscribeStatsListener) { unsubscribeStatsListener(); unsubscribeStatsListener = null; }
+            if (unsubscribeTemplatesListener) { unsubscribeTemplatesListener(); unsubscribeTemplatesListener = null; }
+        }
+
+        window.renderVisitorDashboard = function () {
+            if (!window.__isAdminAuthenticated) return;
+            const todayKey = getTodayKstDateKey();
+            const past7Keys = getPastKstDateKeys(7);
+            const past14Keys = getPastKstDateKeys(14);
+            const todayObj = firestoreDailyStatsMap[todayKey] || { pv: 0, uv: 0 };
+
+            let weekPv = 0, weekUv = 0, totalPv = 0, totalUv = 0;
+            past7Keys.forEach(k => { const item = firestoreDailyStatsMap[k]; if (item) { weekPv += item.pv; weekUv += item.uv; } });
+            Object.keys(firestoreDailyStatsMap).forEach(k => { totalPv += firestoreDailyStatsMap[k].pv || 0; totalUv += firestoreDailyStatsMap[k].uv || 0; });
+
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+            setTxt('statTodayPv', todayObj.pv.toLocaleString());
+            setTxt('statTodayUv', todayObj.uv.toLocaleString());
+            setTxt('statTodayDateLabel', todayKey);
+            setTxt('statWeekPv', weekPv.toLocaleString());
+            setTxt('statWeekUv', weekUv.toLocaleString() + '명');
+            setTxt('statTotalPv', totalPv.toLocaleString());
+            setTxt('statTotalUv', totalUv.toLocaleString() + '명');
+
+            const chartEl = document.getElementById('weeklyVisitorChart');
+            const labelsEl = document.getElementById('weeklyVisitorLabels');
+            if (chartEl && labelsEl) {
+                let maxPv = 1;
+                past7Keys.forEach(k => { const pv = (firestoreDailyStatsMap[k] && firestoreDailyStatsMap[k].pv) || 0; if (pv > maxPv) maxPv = pv; });
+                const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+                chartEl.innerHTML = past7Keys.map(k => {
+                    const rec = firestoreDailyStatsMap[k] || { pv: 0, uv: 0 };
+                    const pvHeightPct = rec.pv > 0 ? Math.max(8, Math.round((rec.pv / maxPv) * 100)) : 3;
+                    const uvHeightPct = rec.uv > 0 ? Math.max(6, Math.round((rec.uv / maxPv) * 100)) : 2;
+                    return `<div class="h-full flex flex-col justify-end items-center gap-1 group"><span class="text-[10px] font-bold text-slate-700">${rec.pv}</span><div class="w-full max-w-[40px] flex items-end justify-center gap-1 h-40"><div style="height: ${pvHeightPct}%" class="w-1/2 bg-blue-600 rounded-t-md transition-all duration-300"></div><div style="height: ${uvHeightPct}%" class="w-1/2 bg-emerald-500 rounded-t-md transition-all duration-300"></div></div></div>`;
+                }).join('');
+                labelsEl.innerHTML = past7Keys.map(k => {
+                    const d = new Date(k + 'T00:00:00');
+                    const md = k.slice(5).replace('-', '/');
+                    const dow = isNaN(d.getTime()) ? '' : dayNames[d.getDay()];
+                    return `<div class="${k === todayKey ? 'text-blue-700 font-extrabold' : ''}">${md}<span class="block text-[10px] text-slate-400">(${dow})</span></div>`;
+                }).join('');
+            }
+
+            const popEl = document.getElementById('popularTemplatesChart');
+            if (popEl) {
+                const labels = { appointment: '위촉증명서', employment: '재직증명서', dismissal: '해촉증명서', career: '경력증명서', legal_notice: '내용증명서', iou: '차용증', power_of_attorney: '위임장' };
+                const items = Object.keys(labels).map(id => ({ id, name: labels[id], count: firestoreTemplateCounts[id] || 0 })).sort((a, b) => b.count - a.count);
+                const topCount = Math.max(1, items[0].count);
+                popEl.innerHTML = items.map((it, idx) => {
+                    const pct = it.count > 0 ? Math.max(6, Math.round((it.count / topCount) * 100)) : 2;
+                    return `<div class="space-y-1"><div class="flex items-center justify-between text-xs"><span class="font-semibold text-slate-800"><span class="text-blue-600 font-bold mr-1.5">${idx + 1}.</span>${it.name}</span><span class="font-bold text-slate-700">${it.count.toLocaleString()}회</span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div style="width: ${pct}%" class="h-full bg-blue-600 rounded-full transition-all duration-300"></div></div></div>`;
+                }).join('');
+            }
+
+            const tbody = document.getElementById('dailyStatsTableBody');
+            if (tbody) {
+                const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+                tbody.innerHTML = [...past14Keys].reverse().map(k => {
+                    const rec = firestoreDailyStatsMap[k] || { pv: 0, uv: 0 };
+                    const d = new Date(k + 'T00:00:00');
+                    const dow = isNaN(d.getTime()) ? '-' : dayNames[d.getDay()];
+                    const avg = rec.uv > 0 ? (rec.pv / rec.uv).toFixed(1) + '회' : '0.0회';
+                    const isToday = k === todayKey;
+                    return `<tr class="${isToday ? 'bg-blue-50/50 font-semibold' : 'hover:bg-slate-50'} transition"><td class="p-3 text-slate-800">${k} ${isToday ? '<span class="ml-1.5 text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded font-bold">오늘</span>' : ''}</td><td class="p-3 text-center text-slate-500">${dow}</td><td class="p-3 text-center font-bold text-blue-700">${rec.pv.toLocaleString()}회</td><td class="p-3 text-center font-bold text-emerald-700">${rec.uv.toLocaleString()}명</td><td class="p-3 text-center text-slate-600">${avg}</td></tr>`;
+                }).join('');
+            }
+        };
+
+        window.openResetStatsModal = function () { if (!window.__isAdminAuthenticated) return; const m = document.getElementById('resetStatsConfirmModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } };
+        window.closeResetStatsModal = function () { const m = document.getElementById('resetStatsConfirmModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
+        window.executeResetTodayStats = async function () {
+            if (!window.__isAdminAuthenticated || !db) return;
+            window.closeResetStatsModal();
+            const todayKey = getTodayKstDateKey();
+            try {
+                await setDoc(doc(db, "visitor_stats", todayKey), { date: todayKey, pageViews: 0, uniqueVisitors: 0, updatedAt: serverTimestamp() }, { merge: true });
+                window.showToast('오늘 방문자 통계가 초기화되었습니다.', 'success');
+            } catch (err) { window.showToast('통계 초기화 중 권한 오류가 발생했습니다.', 'error'); }
+        };
+
+        const LIKED_STORAGE_KEY = 'gakjong_liked_requests_v1';
+        function getLikedSet() { try { const raw = localStorage.getItem(LIKED_STORAGE_KEY); return new Set(raw ? JSON.parse(raw) : []); } catch (e) { return new Set(); } }
+        function saveLikedId(docId) { try { const set = getLikedSet(); set.add(docId); localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify([...set])); } catch (e) {} }
+
+        window.__isAdminAuthenticated = false;
+        if (auth) {
+            onAuthStateChanged(auth, (user) => {
+                currentAdminUser = user;
+                window.__isAdminAuthenticated = !!user;
+                const navOut = document.getElementById('adminNavLoggedOut');
+                const navIn = document.getElementById('adminNavLoggedIn');
+                const topBanner = document.getElementById('adminTopBanner');
+                const visitorNavBtn = document.getElementById('adminVisitorNavBtn');
+
+                if (user) {
+                    if (navOut) navOut.classList.add('hidden');
+                    if (navIn) { navIn.classList.remove('hidden'); navIn.classList.add('flex'); }
+                    if (topBanner) topBanner.classList.remove('hidden');
+                    if (visitorNavBtn) { visitorNavBtn.classList.remove('hidden'); visitorNavBtn.classList.add('inline-flex'); }
+                    const emailEl = document.getElementById('adminEmailLabel');
+                    const uidEl = document.getElementById('adminUidLabel');
+                    if (emailEl) emailEl.innerText = user.email || '관리자 계정';
+                    if (uidEl) uidEl.innerText = user.uid;
+                    startAdminStatsSubscription();
+                } else {
+                    if (navOut) navOut.classList.remove('hidden');
+                    if (navIn) { navIn.classList.add('hidden'); navIn.classList.remove('flex'); }
+                    if (topBanner) topBanner.classList.add('hidden');
+                    if (visitorNavBtn) { visitorNavBtn.classList.add('hidden'); visitorNavBtn.classList.remove('inline-flex'); }
+                    stopAdminStatsSubscription();
+                    const visitorLayout = document.getElementById('visitorStatsLayout');
+                    if (visitorLayout && !visitorLayout.classList.contains('hidden')) window.switchMainTab('인사·노무 서식');
+                }
+                renderRequestsList();
+            });
+        }
+
+        recordRealtimeSiteVisit();
+
+        if (db) {
+            const q = query(collection(db, "requests"), orderBy("createdAt", "desc"));
+            onSnapshot(q, (snapshot) => {
+                allRequests = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderRequestsList();
+            }, () => {
+                const box = document.getElementById('requestsListContainer');
+                if (box) box.innerHTML = `<div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-600">요청 목록을 불러오는 중 연결이 지연되고 있습니다.</div>`;
+            });
+        }
+
+        window.submitGuestFormRequest = async function(e) {
+            e.preventDefault();
+            if (!db) return;
+            const author = (document.getElementById('guestAuthorInput')?.value || '').trim() || '익명';
+            const title = (document.getElementById('guestTitleInput')?.value || '').trim();
+            const content = (document.getElementById('guestContentInput')?.value || '').trim();
+            const btn = document.getElementById('guestSubmitBtn');
+            if (!title || !content) return;
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-60'); }
+            try {
+                await addDoc(collection(db, "requests"), { author, title, content, likes: 0, status: '검토중', reply: '', createdAt: serverTimestamp() });
+                const titleInput = document.getElementById('guestTitleInput');
+                const contentInput = document.getElementById('guestContentInput');
+                if (titleInput) titleInput.value = '';
+                if (contentInput) contentInput.value = '';
+                window.showToast('양식 요청이 접수되었습니다! 감사합니다.', 'success');
+            } catch (err) { window.showToast('등록 중 오류가 발생했습니다.', 'error'); }
+            finally { if (btn) { btn.disabled = false; btn.classList.remove('opacity-60'); } }
+        };
+
+        window.handleUpvoteRequest = async function(docId) {
+            if (!db) return;
+            const likedSet = getLikedSet();
+            if (likedSet.has(docId)) { window.showToast('이미 공감(👍 나도!)을 누르신 양식입니다.', 'info'); return; }
+            saveLikedId(docId);
+            const targetItem = allRequests.find(r => r.id === docId);
+            if (targetItem) { targetItem.likes = (typeof targetItem.likes === 'number' ? targetItem.likes : 0) + 1; renderRequestsList(); }
+            try {
+                await updateDoc(doc(db, "requests", docId), { likes: increment(1) });
+                window.showToast('👍 나도! 공감이 반영되었습니다.', 'success');
+            } catch (err) {}
+        };
+
+        window.openAdminLoginModal = function() { const m = document.getElementById('adminLoginModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } };
+        window.closeAdminLoginModal = function() { const m = document.getElementById('adminLoginModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
+        window.signInAdminGoogle = async function() {
+            if (!auth) return;
+            try { await signInWithPopup(auth, new GoogleAuthProvider()); window.closeAdminLoginModal(); window.showToast('Google 관리자 계정으로 로그인되었습니다.', 'success'); }
+            catch (err) { window.showToast('Google 로그인 실패: Firebase 승인된 도메인을 확인해 주세요.', 'error'); }
+        };
+        window.signInAdminEmail = async function(e) {
+            e.preventDefault();
+            if (!auth) return;
+            const email = (document.getElementById('adminEmailField')?.value || '').trim();
+            const pass = document.getElementById('adminPassField')?.value || '';
+            try { await signInWithEmailAndPassword(auth, email, pass); window.closeAdminLoginModal(); window.showToast('관리자 계정으로 로그인되었습니다.', 'success'); }
+            catch (err) { window.showToast('이메일 또는 비밀번호가 일치하지 않습니다.', 'error'); }
+        };
+        window.logoutAdminUser = async function() { if (!auth) return; try { await signOut(auth); window.showToast('관리자 로그아웃되었습니다.', 'info'); } catch (err) {} };
+        window.copyAdminUidToClipboard = function() {
+            if (!currentAdminUser) return;
+            const inp = document.createElement('input');
+            inp.value = currentAdminUser.uid;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+            window.showToast('관리자 UID가 클립보드에 복사되었습니다!', 'success');
+        };
+        window.saveAdminRequestReply = async function(docId) {
+            if (!currentAdminUser || !db) return;
+            const status = document.getElementById(`adminStatus_${docId}`)?.value || '검토중';
+            const reply = (document.getElementById(`adminReply_${docId}`)?.value || '').trim();
+            try { await updateDoc(doc(db, "requests", docId), { status, reply }); window.showToast('진행 상태 및 관리자 답변이 저장되었습니다.', 'success'); }
+            catch (err) { window.showToast('저장 권한 오류: Firestore 규칙을 확인해 주세요.', 'error'); }
+        };
+        window.openDeleteConfirmModal = function(docId) { if (!currentAdminUser) return; targetDeleteDocId = docId; const m = document.getElementById('deleteConfirmModal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } };
+        window.closeDeleteConfirmModal = function() { targetDeleteDocId = null; const m = document.getElementById('deleteConfirmModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } };
+        window.executeDeleteRequest = async function() {
+            if (!currentAdminUser || !targetDeleteDocId || !db) return;
+            const id = targetDeleteDocId;
+            window.closeDeleteConfirmModal();
+            try { await deleteDoc(doc(db, "requests", id)); window.showToast('요청 게시글이 삭제되었습니다.', 'success'); }
+            catch (err) { window.showToast('삭제 권한 오류가 발생했습니다.', 'error'); }
+        };
+
+        function formatTimestampKo(ts) {
+            if (!ts || !ts.toDate) return '방금 전';
+            const d = ts.toDate();
+            return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function renderRequestsList() {
+            const container = document.getElementById('requestsListContainer');
+            const badge = document.getElementById('requestCountBadge');
+            if (!container) return;
+            if (badge) badge.innerText = `총 ${allRequests.length}건의 요청`;
+            if (allRequests.length === 0) {
+                container.innerHTML = `<div class="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-1"><p class="text-sm font-semibold text-slate-600">아직 등록된 양식 요청이 없습니다.</p><p class="text-xs text-slate-400">위 입력폼에서 필요한 첫 번째 양식을 요청해 보세요!</p></div>`;
+                return;
+            }
+            const likedSet = getLikedSet();
+            container.innerHTML = allRequests.map(item => {
+                const displayTitle = item.title || item.formTitle || '제목 없음';
+                const displayContent = item.content || item.details || '';
+                const displayAuthor = item.author || item.nickname || '익명';
+                const displayStatus = item.status || '검토중';
+                const likesCount = typeof item.likes === 'number' ? item.likes : 0;
+                const isLiked = likedSet.has(item.id);
+                const statusStyles = { '검토중': 'bg-slate-100 text-slate-700 border-slate-300', '접수대기': 'bg-slate-100 text-slate-700 border-slate-300', '제작중': 'bg-amber-50 text-amber-700 border-amber-300', '제작완료': 'bg-emerald-50 text-emerald-700 border-emerald-300', '추가완료': 'bg-emerald-50 text-emerald-700 border-emerald-300' };
+                const badgeClass = statusStyles[displayStatus] || statusStyles['검토중'];
+                const upvoteBtnClass = isLiked ? 'bg-blue-50 text-blue-700 border-blue-400 font-bold shadow-xs' : 'bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border-slate-300 hover:border-blue-300 font-semibold';
+                const replyBlock = item.reply ? `<div class="mt-3 bg-blue-50/80 border border-blue-200 rounded-xl p-3 space-y-1"><div class="text-xs font-bold text-blue-800">↳ 각종양식.kr 관리자 답변</div><p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed break-keep">${window.escapeHTML(item.reply)}</p></div>` : '';
+                const adminControls = currentAdminUser ? `<div class="mt-3 pt-3 border-t border-dashed border-amber-300 bg-amber-50/60 rounded-xl p-3 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] font-bold text-amber-900">관리자 관리 도구</span><div class="flex items-center gap-2"><select id="adminStatus_${item.id}" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-semibold"><option value="검토중" ${displayStatus === '검토중' || displayStatus === '접수대기' ? 'selected' : ''}>검토중</option><option value="제작완료" ${displayStatus === '제작완료' || displayStatus === '추가완료' ? 'selected' : ''}>제작완료</option></select><button type="button" onclick="window.openDeleteConfirmModal('${item.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-semibold transition">삭제</button></div></div><div class="flex gap-2"><input type="text" id="adminReply_${item.id}" value="${window.escapeHTML(item.reply || '')}" placeholder="방문자에게 남길 관리자 답변 입력..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"><button type="button" onclick="window.saveAdminRequestReply('${item.id}')" class="bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition shrink-0">저장</button></div></div>` : '';
+
+                return `<article class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="flex items-start justify-between gap-3 mb-2"><div class="space-y-1"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">${window.escapeHTML(displayStatus)}</span><h4 class="text-sm font-bold text-slate-900">${window.escapeHTML(displayTitle)}</h4></div><div class="text-[11px] text-slate-400 flex items-center gap-2"><span class="font-semibold text-slate-600">${window.escapeHTML(displayAuthor)}</span><span>•</span><span>${formatTimestampKo(item.createdAt)}</span></div></div><button type="button" onclick="window.handleUpvoteRequest('${item.id}')" class="shrink-0 border px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer ${upvoteBtnClass}"><span class="text-sm leading-none">👍</span><span>나도!</span><span class="bg-white/90 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md font-extrabold text-[11px]">${likesCount}</span></button></div><p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed break-keep mt-1">${window.escapeHTML(displayContent)}</p>${replyBlock}${adminControls}</article>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
