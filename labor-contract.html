@@ -315,7 +315,7 @@
             </div>
         </section>
 
-        <!-- 우측 A4 라이브 미리보기 + 7쪽 참고내용 -->
+        <!-- 우측 A4 라이브 미리보기 + 단시간근로자 작성 가이드 -->
         <section class="lg:col-span-7 flex flex-col items-center">
             <div class="preview-wrapper">
                 <div id="a4PreviewSheet" class="a4-page">
@@ -414,6 +414,9 @@
         </div>
     </footer>
 
+    <!-- ===================================================================== -->
+    <!-- [SCRIPT 1] 표준근로계약서 6종 템플릿 · A4 PDF · 싸인/도장 로직 -->
+    <!-- ===================================================================== -->
     <script>
         (function () {
             function esc(str) {
@@ -642,6 +645,10 @@
                 document.getElementById('selectedTemplateBadge').innerText = currentContract.shortName;
                 renderInputs();
                 renderPreview();
+
+                if (typeof window.trackTemplateUsage === 'function') {
+                    window.trackTemplateUsage(currentContract.id);
+                }
             };
 
             function renderInputs() {
@@ -1064,14 +1071,31 @@
                 renderPreview();
             };
 
-            window.printA4Document = () => window.print();
+            window.printA4Document = () => {
+                if (typeof window.trackTemplateUsage === 'function' && currentContract) {
+                    window.trackTemplateUsage(currentContract.id);
+                }
+                window.print();
+            };
 
             window.downloadA4Pdf = async function () {
                 const src = document.getElementById('a4PreviewSheet');
-                if (!src || !window.html2canvas || !window.jspdf) return;
-                showToast('A4 PDF를 생성 중입니다...', 'info');
+                if (!src || !window.html2canvas || !window.jspdf) {
+                    showToast('PDF 생성 모듈을 준비 중입니다. 잠시 후 다시 시도해 주세요.', 'error');
+                    return;
+                }
+                showToast('A4 표준 규격 PDF를 생성 중입니다...', 'info');
+                if (typeof window.trackTemplateUsage === 'function' && currentContract) {
+                    window.trackTemplateUsage(currentContract.id);
+                }
+
+                // 웹폰트 로딩 완료 대기 (폰트 처짐·어긋남 방지)
+                if (document.fonts && document.fonts.ready) {
+                    try { await document.fonts.ready; } catch (e) {}
+                }
+
                 const host = document.createElement('div');
-                host.style.cssText = 'position:fixed;left:0;top:0;width:794px;height:1123px;z-index:-9999;background:#fff;overflow:hidden;';
+                host.style.cssText = 'position:fixed;left:0;top:0;width:794px;height:1123px;z-index:-9999;background:#fff;overflow:hidden;pointer-events:none;';
                 const clone = src.cloneNode(true);
                 clone.style.transform = 'none';
                 clone.style.margin = '0';
@@ -1084,6 +1108,8 @@
                     pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297);
                     pdf.save(currentContract.title + '_각종양식.pdf');
                     showToast('PDF 저장이 완료되었습니다.', 'success');
+                } catch (err) {
+                    showToast('PDF 생성 중 오류가 발생했습니다.', 'error');
                 } finally {
                     host.remove();
                 }
@@ -1097,6 +1123,66 @@
                 window.selectContract(tpl);
             });
         })();
+    </script>
+
+    <!-- ===================================================================== -->
+    <!-- [SCRIPT 2] Firebase v11.0.2 Modular SDK (실시간 방문자 및 계약서 이용 집계) -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDNyvXpkLfDXV4E5fMwoWIgREEC-zCrkCE",
+            authDomain: "gakjong-yangsik.firebaseapp.com",
+            projectId: "gakjong-yangsik",
+            storageBucket: "gakjong-yangsik.firebasestorage.app",
+            messagingSenderId: "203854502633",
+            appId: "1:203854502633:web:f4b97bd540687456e86e78",
+            measurementId: "G-947CVHRB4V"
+        };
+
+        let db = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+        } catch (e) {}
+
+        function getTodayKstDateKey() {
+            const now = new Date();
+            const kst = new Date(now.getTime() + (9 * 60 * 60 * 1000));
+            return kst.toISOString().split('T')[0];
+        }
+
+        async function recordRealtimeSiteVisit() {
+            if (!db) return;
+            const todayKey = getTodayKstDateKey();
+            const uvFlagKey = 'gakjong_uv_recorded_' + todayKey;
+            let isFirstVisitToday = false;
+            try {
+                if (!localStorage.getItem(uvFlagKey)) {
+                    isFirstVisitToday = true;
+                    localStorage.setItem(uvFlagKey, '1');
+                }
+            } catch (e) { isFirstVisitToday = true; }
+
+            try {
+                const statRef = doc(db, "visitor_stats", todayKey);
+                const payload = { date: todayKey, pageViews: increment(1), updatedAt: serverTimestamp() };
+                if (isFirstVisitToday) payload.uniqueVisitors = increment(1);
+                await setDoc(statRef, payload, { merge: true });
+            } catch (err) {}
+        }
+
+        window.trackTemplateUsage = async function (templateId) {
+            if (!db || !templateId) return;
+            try {
+                const metaRef = doc(db, "visitor_meta", "templates");
+                await setDoc(metaRef, { [templateId]: increment(1), updatedAt: serverTimestamp() }, { merge: true });
+            } catch (err) {}
+        };
+
+        recordRealtimeSiteVisit();
     </script>
 </body>
 </html>
