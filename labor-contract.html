@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>표준근로계약서 6종 샘플 - 각종양식.kr</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas & jsPDF CDN (1:1 정배율 A4 PDF 출력용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- 웹폰트 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* A4 정배율 용지 (794px x 1123px) */
+        .a4-page {
+            width: 794px;
+            height: 1123px;
+            min-height: 1123px;
+            max-height: 1123px;
+            padding: 16mm 15mm 15mm 15mm;
+            margin: 0 auto;
+            background-color: #ffffff;
+            color: #111827;
+            font-family: 'Noto Serif KR', serif;
+            box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transform-origin: top center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .contract-title {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.06em;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .contract-body {
+            font-size: 11px;
+            line-height: 1.42;
+            color: #111827;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2px 0 6px 0;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .contract-clause {
+            margin-bottom: 0;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .contract-sub {
+            padding-left: 14px;
+            font-size: 10.6px;
+            line-height: 1.38;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .contract-ref {
+            padding-left: 14px;
+            font-size: 10px;
+            color: #374151;
+            line-height: 1.35;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .contract-clause {
+            margin-bottom: 0;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .contract-sub {
+            padding-left: 14px;
+            font-size: 11.2px;
+            line-height: 1.48;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .contract-ref {
+            padding-left: 14px;
+            font-size: 10.5px;
+            color: #374151;
+            line-height: 1.42;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .fill-val {
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            padding: 0 2px;
+        }
+
+        /* 단시간근로자 & 동의서 표 스타일 */
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #333333;
+            font-size: 11px;
+            margin: 5px 0;
+        }
+
+        .doc-table th,
+        .doc-table td {
+            border: 1px solid #333333;
+            padding: 4px 5px;
+            text-align: center;
+            vertical-align: middle;
+            word-break: keep-all;
+        }
+
+        .doc-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+        }
+
+        .preview-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            padding-bottom: 1rem;
+        }
+
+        @media screen and (max-width: 1320px) {
+            .a4-page { transform: scale(0.82); margin-bottom: -202px; }
+        }
+        @media screen and (max-width: 1024px) {
+            .a4-page { transform: scale(0.90); margin-bottom: -112px; }
+        }
+        @media screen and (max-width: 768px) {
+            .a4-page { transform: scale(0.62); margin-bottom: -426px; }
+        }
+        @media screen and (max-width: 480px) {
+            .a4-page { transform: scale(0.44); margin-bottom: -628px; }
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            html, body {
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+            }
+            .no-print { display: none !important; }
+            #documentViewLayout {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #documentViewLayout > section:not(.no-print) {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .preview-wrapper {
+                display: block !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .a4-page {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
+                padding: 16mm 15mm 15mm 15mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                transform: none !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <div id="toastContainer" class="no-print fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="no-print bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-bold text-lg tracking-tight leading-none">각종양식<span class="text-blue-400">.kr</span> <span class="text-xs bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md ml-1 font-extrabold">표준근로계약서 6종</span></div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">고용노동부 표준근로계약서 6종 원문 양식 · 실시간 입력 · PDF/인쇄</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6종 표준근로계약서 선택 서브바 -->
+        <div class="bg-slate-800/95 border-t border-slate-700/80">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0 mr-1">계약서 선택:</span>
+                <div id="subTemplateButtons" class="flex items-center gap-1.5"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 작업 영역 -->
+    <main id="documentViewLayout" class="flex-1 max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 좌측 입력 폼 -->
+        <section class="no-print lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h1 class="text-base font-bold text-slate-900">계약서 항목 입력</h1>
+                    <p class="text-[11px] text-slate-500 mt-0.5">입력 내용은 브라우저에만 유지되며 서버에 저장되지 않습니다.</p>
+                </div>
+                <span id="selectedTemplateBadge" class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full shrink-0"></span>
+            </div>
+
+            <!-- PDF / 인쇄 / 초기화 버튼 -->
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="window.downloadA4Pdf()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <span>PDF 다운로드</span>
+                </button>
+                <button type="button" onclick="window.printA4Document()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <span>인쇄하기</span>
+                </button>
+                <button type="button" onclick="window.resetFormInputs()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-200 transition">
+                    <span>초기화</span>
+                </button>
+            </div>
+
+            <!-- 동적 입력 필드 -->
+            <div id="dynamicFieldsContainer" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+
+            <!-- 서명 / 도장 날인 -->
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-slate-700">서명 및 날인 (사업주 / 친권자)</h2>
+                    <span class="text-[11px] text-blue-600 font-medium">공식 18mm 규격</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="modeSignBtn" onclick="window.switchSealMode('sign')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">자필 서명</button>
+                    <button type="button" id="modeStampBtn" onclick="window.switchSealMode('stamp')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">도장 업로드</button>
+                </div>
+                <div id="signPadSection" class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">아래 칸에 마우스 또는 터치로 서명하세요.</span>
+                        <button type="button" onclick="window.clearSignaturePad()" class="text-[11px] text-red-600 hover:text-red-700 font-semibold underline">지우기</button>
+                    </div>
+                    <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+                        <canvas id="signatureCanvas" width="380" height="100" class="w-full h-24 touch-none cursor-crosshair block"></canvas>
+                    </div>
+                </div>
+                <div id="stampUploadSection" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500">직경 18mm 공식 인감 크기로 배치됩니다.</span>
+                        <button type="button" id="clearStampBtn" onclick="window.clearStampUpload()" class="hidden text-[11px] text-red-600 hover:text-red-700 font-semibold underline">도장 제거</button>
+                    </div>
+                    <input type="file" id="stampImageInput" accept="image/*" onchange="window.handleStampFileSelect(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" />
+                </div>
+            </div>
+        </section>
+
+        <!-- 우측 A4 라이브 미리보기 + 7쪽 참고내용 -->
+        <section class="lg:col-span-7 flex flex-col items-center">
+            <div class="preview-wrapper">
+                <div id="a4PreviewSheet" class="a4-page">
+                    <!-- JS로 6종 표준근로계약서 원문 HTML 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 7쪽 참고내용: 단시간근로자 근로일 및 근로일별 근로시간 기재 예시 & 주의사항 -->
+            <article class="no-print w-full mt-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-blue-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md">참고자료 (PDF 7쪽)</span>
+                        <h3 class="text-base font-bold text-slate-900">단시간근로자 근로일 및 근로일별 근로시간 기재 예시</h3>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed break-keep">
+                    단시간근로자의 경우 <strong>“근로일 및 근로일별 근로시간”</strong>을 반드시 서면으로 명시하여야 합니다. 아래 4가지 유형 예시를 참고하여 계약서를 작성하세요.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
+                        <h4 class="font-bold text-slate-900">○ (예시①) 주 5일, 일 6시간 (근로일별 동일)</h4>
+                        <p class="text-slate-600">• 근로일: 주 5일 (월~금) / 매 근로일 6시간</p>
+                        <p class="text-slate-600">• 업무 시각: 09시 00분 ~ 16시 00분 (휴게 12:00~13:00)</p>
+                        <p class="text-slate-600">• 주휴일: 일요일 (공휴일·근로자의 날 유급휴일)</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
+                        <h4 class="font-bold text-slate-900">○ (예시②) 주 2일, 일 4시간 (주 15시간 미만)</h4>
+                        <p class="text-slate-600">• 근로일: 주 2일 (토, 일) / 매 근로일 4시간</p>
+                        <p class="text-slate-600">• 업무 시각: 20시 00분 ~ 다음 날 0시 30분 (휴게 22:00~22:30)</p>
+                        <p class="text-slate-600">• 주휴일: <strong>해당 없음</strong> (주 15시간 미만)</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <h4 class="font-bold text-slate-900">○ (예시③) 주 5일, 근로일별 근로시간이 다름 (총 24시간)</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-slate-300 text-center text-[11px]">
+                            <thead class="bg-slate-100 font-bold">
+                                <tr><th class="border border-slate-300 p-1.5">구분</th><th class="border border-slate-300 p-1.5">월요일</th><th class="border border-slate-300 p-1.5">화요일</th><th class="border border-slate-300 p-1.5">수요일</th><th class="border border-slate-300 p-1.5">목요일</th><th class="border border-slate-300 p-1.5">금요일</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border border-slate-300 p-1.5 font-semibold">근로시간</td><td class="border border-slate-300 p-1.5">6시간</td><td class="border border-slate-300 p-1.5">3시간</td><td class="border border-slate-300 p-1.5">6시간</td><td class="border border-slate-300 p-1.5">3시간</td><td class="border border-slate-300 p-1.5">6시간</td></tr>
+                                <tr><td class="border border-slate-300 p-1.5 font-semibold">업무시간</td><td class="border border-slate-300 p-1.5">09:00~16:00</td><td class="border border-slate-300 p-1.5">09:00~12:00</td><td class="border border-slate-300 p-1.5">09:00~16:00</td><td class="border border-slate-300 p-1.5">09:00~12:00</td><td class="border border-slate-300 p-1.5">09:00~16:00</td></tr>
+                                <tr><td class="border border-slate-300 p-1.5 font-semibold">휴게시간</td><td class="border border-slate-300 p-1.5">12:00~13:00</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">12:00~13:00</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">12:00~13:00</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                    <h4 class="font-bold text-slate-900">○ (예시④) 주 3일, 근로일별 근로시간이 다름 (총 15시간)</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-slate-300 text-center text-[11px]">
+                            <thead class="bg-slate-100 font-bold">
+                                <tr><th class="border border-slate-300 p-1.5">구분</th><th class="border border-slate-300 p-1.5">월요일</th><th class="border border-slate-300 p-1.5">화요일</th><th class="border border-slate-300 p-1.5">수요일</th><th class="border border-slate-300 p-1.5">목요일</th><th class="border border-slate-300 p-1.5">금요일</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="border border-slate-300 p-1.5 font-semibold">근로시간</td><td class="border border-slate-300 p-1.5">4시간</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">6시간</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">5시간</td></tr>
+                                <tr><td class="border border-slate-300 p-1.5 font-semibold">업무시간</td><td class="border border-slate-300 p-1.5">14:00~18:30</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">10:00~17:00</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">14:00~20:00</td></tr>
+                                <tr><td class="border border-slate-300 p-1.5 font-semibold">휴게시간</td><td class="border border-slate-300 p-1.5">16:00~16:30</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">13:00~14:00</td><td class="border border-slate-300 p-1.5">-</td><td class="border border-slate-300 p-1.5">18:00~19:00</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                    <h4 class="font-bold text-amber-900">※ 주의사항</h4>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>기간제·단시간근로자 주요 근로조건 서면 명시 의무 위반 적발 시 <strong>과태료 부과 (1인당 500만 원 이하)</strong></li>
+                        <li>사용자가 업무량 변동 등을 이유로 일방적으로 근로시간을 조정하는 것은 허용되지 않으며, 소정근로시간을 변경하려면 반드시 <strong>근로자와의 합의</strong>가 있어야 합니다.</li>
+                    </ul>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            function esc(str) {
+                if (str === null || str === undefined) return '';
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function showToast(msg, type) {
+                const c = document.getElementById('toastContainer');
+                if (!c) return;
+                const el = document.createElement('div');
+                const cls = type === 'success' ? 'bg-emerald-600 text-white' : (type === 'error' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white');
+                el.className = 'px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium ' + cls;
+                el.innerText = msg;
+                c.appendChild(el);
+                setTimeout(() => { el.remove(); }, 3000);
+            }
+
+            // 6종 표준근로계약서 데이터 정의
+            const CONTRACTS = [
+                {
+                    id: 'indefinite',
+                    shortName: '1. 기간의 정함 없음',
+                    title: '표준근로계약서(기간의 정함이 없는 경우)',
+                    fields: {
+                        '사업주(회사명)': '주식회사 한국상사',
+                        '근로자 성명': '김 민 수',
+                        '개시_년': '2026', '개시_월': '1', '개시_일': '2',
+                        '근무장소': '서울특별시 강남구 테헤란로 123 본사',
+                        '업무의 내용': '경영지원 및 일반 사무업무',
+                        '근무_시작시': '09', '근무_시작분': '00', '근무_종료시': '18', '근무_종료분': '00',
+                        '휴게_시작시': '12', '휴게_시작분': '00', '휴게_종료시': '13', '휴게_종료분': '00',
+                        '1일_시간': '8', '1주_시간': '40',
+                        '근무일/휴일': '매주 5일 근무(근무요일: 월~금), 주휴일 매주 일요일',
+                        '임금(월/일/시급)': '월급 3,000,000원',
+                        '상여금_여부': '없음',
+                        '상여금_금액': '',
+                        '기타수당_여부': '있음',
+                        '기타수당_내용': '식대 200,000원',
+                        '임금지급일': '매월 25일',
+                        '지급방법': '계좌입금',
+                        '사회보험 예외사항': '해당 없음 (4대 사회보험 전원 가입)',
+                        '체결_년': '2026', '체결_월': '1', '체결_일': '2',
+                        '사업주 주소': '서울특별시 강남구 테헤란로 123',
+                        '사업주 전화': '02-1234-5678',
+                        '사업주 대표자': '홍 길 동',
+                        '근로자 주소': '서울특별시 송파구 올림픽로 300',
+                        '근로자 연락처': '010-1234-5678'
+                    }
+                },
+                {
+                    id: 'fixed_term',
+                    shortName: '2. 기간의 정함 있음',
+                    title: '표준근로계약서(기간의 정함이 있는 경우)',
+                    fields: {
+                        '사업주(회사명)': '주식회사 한국상사',
+                        '근로자 성명': '이 서 연',
+                        '근로계약기간': '2026년 1월 2일부터 2026년 12월 31일까지',
+                        '근무장소': '경기도 성남시 분당구 판교역로 235',
+                        '업무의 내용': '마케팅 프로젝트 운영 지원',
+                        '근무_시작시': '09', '근무_시작분': '00', '근무_종료시': '18', '근무_종료분': '00',
+                        '휴게_시작시': '12', '휴게_시작분': '00', '휴게_종료시': '13', '휴게_종료분': '00',
+                        '1일_시간': '8', '1주_시간': '40',
+                        '근무일/휴일': '매주 5일 근무(근무요일: 월~금), 주휴일 매주 일요일',
+                        '임금(월/일/시급)': '월급 2,800,000원',
+                        '상여금_여부': '없음',
+                        '상여금_금액': '',
+                        '기타수당_여부': '없음',
+                        '기타수당_내용': '',
+                        '임금지급일': '매월 말일',
+                        '지급방법': '계좌입금',
+                        '사회보험 예외사항': '해당 없음 (4대 사회보험 전원 가입)',
+                        '체결_년': '2026', '체결_월': '1', '체결_일': '2',
+                        '사업주 주소': '경기도 성남시 분당구 판교역로 235',
+                        '사업주 전화': '031-1234-5678',
+                        '사업주 대표자': '홍 길 동',
+                        '근로자 주소': '경기도 용인시 수지구 포은대로 100',
+                        '근로자 연락처': '010-9876-5432'
+                    }
+                },
+                {
+                    id: 'youth',
+                    shortName: '3. 연소근로자(18세 미만)',
+                    title: '연소근로자(18세 미만인 자) 표준근로계약서',
+                    fields: {
+                        '사업주(회사명)': '카페 행복상점',
+                        '근로자 성명': '박 하 늘',
+                        '개시_년': '2026', '개시_월': '1', '개시_일': '5',
+                        '근무장소': '서울특별시 마포구 양화로 160',
+                        '업무의 내용': '매장 음료 제조 보조 및 정리',
+                        '근무_시작시': '16', '근무_시작분': '00', '근무_종료시': '20', '근무_종료분': '30',
+                        '휴게_시작시': '18', '휴게_시작분': '00', '휴게_종료시': '18', '휴게_종료분': '30',
+                        '1일_시간': '4', '1주_시간': '20',
+                        '근무일/휴일': '매주 5일 근무(월~금), 주휴일 매주 일요일',
+                        '임금(시급)': '시급 10,320원 (최저임금 준수)',
+                        '상여금_여부': '없음',
+                        '상여금_금액': '',
+                        '기타수당_여부': '없음',
+                        '기타수당_내용': '',
+                        '임금지급일': '매월 10일',
+                        '지급방법': '계좌입금',
+                        '가족관계증명서 제출': '제출 완료',
+                        '친권자 동의서 구비': '구비 완료',
+                        '사회보험 예외사항': '해당 없음 (4대 사회보험 가입)',
+                        '체결_년': '2026', '체결_월': '1', '체결_일': '5',
+                        '사업주 주소': '서울특별시 마포구 양화로 160',
+                        '사업주 전화': '02-333-4444',
+                        '사업주 대표자': '최 영 희',
+                        '근로자 주소': '서울특별시 마포구 월드컵로 50',
+                        '근로자 연락처': '010-1111-2222'
+                    }
+                },
+                {
+                    id: 'guardian_consent',
+                    shortName: '4. 친권자(후견인) 동의서',
+                    title: '친권자(후견인) 동의서',
+                    fields: {
+                        '친권자 성명': '박 철 수',
+                        '친권자 생년월일': '1978. 04. 15.',
+                        '친권자 주소': '서울특별시 마포구 월드컵로 50',
+                        '친권자 연락처': '010-7777-8888',
+                        '연소근로자와의 관계': '부(父)',
+                        '연소근로자 성명': '박 하 늘',
+                        '연소근로자 만 나이': '17',
+                        '연소근로자 생년월일': '2009. 03. 10.',
+                        '연소근로자 주소': '서울특별시 마포구 월드컵로 50',
+                        '연소근로자 연락처': '010-1111-2222',
+                        '사업장 회사명': '카페 행복상점',
+                        '사업장 주소': '서울특별시 마포구 양화로 160',
+                        '사업장 대표자': '최 영 희',
+                        '사업장 전화': '02-333-4444',
+                        '체결_년': '2026', '체결_월': '1', '체결_일': '5'
+                    }
+                },
+                {
+                    id: 'daily_construction',
+                    shortName: '5. 건설일용근로자',
+                    title: '건설일용근로자 표준근로계약서',
+                    fields: {
+                        '사업주(회사명)': '대한건설 주식회사',
+                        '근로자 성명': '정 대 만',
+                        '근로계약기간': '2026년 2월 1일부터 2026년 2월 28일까지',
+                        '근무장소': '경기도 평택시 고덕신도시 A-12 현장',
+                        '업무의 내용(직종)': '형틀목공 및 현장 정리',
+                        '근무_시작시': '07', '근무_시작분': '00', '근무_종료시': '17', '근무_종료분': '00',
+                        '휴게_시작시': '12', '휴게_시작분': '00', '휴게_종료시': '13', '휴게_종료분': '30',
+                        '1일_시간': '8', '1주_시간': '40',
+                        '휴게시간': '10:00~10:15, 12:00~13:30, 15:00~15:15',
+                        '근무일/휴일': '매주 5일 근무(월~금), 주휴일 매주 일요일(해당자에 한정함)',
+                        '임금(일급)': '일급 220,000원',
+                        '상여금_여부': '없음',
+                        '상여금_금액': '',
+                        '기타수당_여부': '없음',
+                        '기타수당_내용': '',
+                        '임금지급일': '매월 15일',
+                        '지급방법': '계좌입금',
+                        '사회보험 예외사항': '건설일용근로자 기준 고용·산재·국민·건강 가입 적용',
+                        '체결_년': '2026', '체결_월': '2', '체결_일': '1',
+                        '사업주 주소': '서울특별시 서초구 사임당로 88',
+                        '사업주 전화': '02-555-6666',
+                        '사업주 대표자': '강 백 호',
+                        '근로자 주소': '경기도 평택시 비전동 123',
+                        '근로자 연락처': '010-4444-5555'
+                    }
+                },
+                {
+                    id: 'part_time',
+                    shortName: '6. 단시간근로자',
+                    title: '단시간근로자 표준근로계약서',
+                    fields: {
+                        '사업주(회사명)': '주식회사 한국상사',
+                        '근로자 성명': '윤 수 진',
+                        '개시_년': '2026', '개시_월': '1', '개시_일': '5',
+                        '근무장소': '서울특별시 강남구 테헤란로 123',
+                        '업무의 내용': '고객응대 및 매장 관리',
+                        '월요일 근로': '6시간 (09:00~16:00 / 휴게 12:00~13:00)',
+                        '화요일 근로': '3시간 (09:00~12:00 / 휴게 없음)',
+                        '수요일 근로': '6시간 (09:00~16:00 / 휴게 12:00~13:00)',
+                        '목요일 근로': '3시간 (09:00~12:00 / 휴게 없음)',
+                        '금요일 근로': '6시간 (09:00~16:00 / 휴게 12:00~13:00)',
+                        '토요일 근로': '휴무',
+                        '주휴일': '매주 일요일',
+                        '임금(시급)': '시급 11,000원',
+                        '초과근로 가산임금률': '50%',
+                        '상여금_여부': '없음',
+                        '상여금_금액': '',
+                        '기타수당_여부': '없음',
+                        '기타수당_내용': '',
+                        '임금지급일': '매월 25일',
+                        '지급방법': '계좌입금',
+                        '사회보험 예외사항': '해당 없음 (4대 사회보험 가입)',
+                        '체결_년': '2026', '체결_월': '1', '체결_일': '5',
+                        '사업주 주소': '서울특별시 강남구 테헤란로 123',
+                        '사업주 전화': '02-1234-5678',
+                        '사업주 대표자': '홍 길 동',
+                        '근로자 주소': '서울특별시 동작구 상도로 200',
+                        '근로자 연락처': '010-3333-4444'
+                    }
+                }
+            ];
+
+            let currentContract = CONTRACTS[0];
+            let formData = Object.assign({}, currentContract.fields);
+            let sealMode = 'sign';
+            let signatureDataUrl = '';
+            let stampDataUrl = '';
+
+            function renderSubButtons() {
+                const box = document.getElementById('subTemplateButtons');
+                box.innerHTML = CONTRACTS.map(c =>
+                    `<button type="button" data-id="${c.id}" onclick="window.selectContract('${c.id}')" class="sub-tpl-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition">${c.shortName}</button>`
+                ).join('');
+            }
+
+            window.selectContract = function (id) {
+                currentContract = CONTRACTS.find(c => c.id === id) || CONTRACTS[0];
+                formData = Object.assign({}, currentContract.fields);
+
+                document.querySelectorAll('.sub-tpl-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-id') === currentContract.id;
+                    btn.className = active
+                        ? 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-500 text-white shadow-sm whitespace-nowrap'
+                        : 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-700/70 text-slate-300 hover:bg-slate-700 hover:text-white whitespace-nowrap';
+                });
+
+                document.getElementById('selectedTemplateBadge').innerText = currentContract.shortName;
+                renderInputs();
+                renderPreview();
+            };
+
+            function renderInputs() {
+                const container = document.getElementById('dynamicFieldsContainer');
+                container.innerHTML = '';
+
+                const skipKeys = new Set([
+                    '개시_년', '개시_월', '개시_일',
+                    '체결_년', '체결_월', '체결_일',
+                    '근무_시작시', '근무_시작분', '근무_종료시', '근무_종료분',
+                    '휴게_시작시', '휴게_시작분', '휴게_종료시', '휴게_종료분', '1일_시간', '1주_시간',
+                    '상여금_여부', '상여금_금액',
+                    '기타수당_여부', '기타수당_내용',
+                    '지급방법'
+                ]);
+
+                const numInput = (key, placeholder, wCls = 'w-14') =>
+                    `<input type="number" min="0" value="${esc(formData[key] || '')}" placeholder="${placeholder}" oninput="window.updateField('${key}', this.value)" class="${wCls} border border-slate-300 rounded-lg px-2 py-1 text-xs text-center focus:ring-2 focus:ring-blue-500 focus:outline-none">`;
+
+                Object.keys(formData).forEach(key => {
+                    // 1. 근로개시일 (년/월/일 숫자 분리)
+                    if (key === '개시_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">1. 근로개시일 (숫자 입력)</label>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                ${numInput('개시_년', '2026', 'w-16')} <span>년</span>
+                                ${numInput('개시_월', '1', 'w-12')} <span>월</span>
+                                ${numInput('개시_일', '2', 'w-12')} <span>일부터</span>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    // 작성일자 (년/월/일 숫자 분리)
+                    if (key === '체결_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">작성일자 (숫자 입력)</label>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                ${numInput('체결_년', '2026', 'w-16')} <span>년</span>
+                                ${numInput('체결_월', '1', 'w-12')} <span>월</span>
+                                ${numInput('체결_일', '2', 'w-12')} <span>일</span>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    // 2. 소정근로시간 (단위별 숫자 분리)
+                    if (key === '근무_시작시') {
+                        const div = document.createElement('div');
+                        div.className = 'bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700">4. 소정근로시간 (숫자 입력)</label>
+                            <div class="flex flex-wrap items-center gap-1 text-xs">
+                                ${numInput('근무_시작시', '09', 'w-12')}<span>시</span>
+                                ${numInput('근무_시작분', '00', 'w-12')}<span>분 ~</span>
+                                ${numInput('근무_종료시', '18', 'w-12')}<span>시</span>
+                                ${numInput('근무_종료분', '00', 'w-12')}<span>분</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 text-xs text-slate-600">
+                                <span>휴게:</span>
+                                ${numInput('휴게_시작시', '12', 'w-11')}<span>시</span>
+                                ${numInput('휴게_시작분', '00', 'w-11')}<span>분 ~</span>
+                                ${numInput('휴게_종료시', '13', 'w-11')}<span>시</span>
+                                ${numInput('휴게_종료분', '00', 'w-11')}<span>분</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs text-slate-600">
+                                <span>(1일</span>${numInput('1일_시간', '8', 'w-12')}<span>시간, 1주</span>
+                                ${numInput('1주_시간', '40', 'w-12')}<span>시간)</span>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    // 3. 상여금 버튼 + 금액 입력
+                    if (key === '상여금_여부') {
+                        const isYes = formData['상여금_여부'] === '있음';
+                        const div = document.createElement('div');
+                        div.className = 'space-y-1.5';
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700">상여금</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.setToggleField('상여금_여부', '있음', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${isYes ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${isYes ? '✔ ' : ''}있음</button>
+                                <button type="button" onclick="window.setToggleField('상여금_여부', '없음', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${!isYes ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${!isYes ? '✔ ' : ''}없음</button>
+                                ${isYes ? `<input type="text" value="${esc(formData['상여금_금액'] || '')}" placeholder="금액 입력 (예: 연 200% / 500,000원)" oninput="window.updateField('상여금_금액', this.value)" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">` : ''}
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    // 4. 그 밖의 수당 버튼 + 추가 내용 입력
+                    if (key === '기타수당_여부') {
+                        const isYes = formData['기타수당_여부'] === '있음';
+                        const div = document.createElement('div');
+                        div.className = 'space-y-1.5';
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700">그 밖의 수당(약정수당)</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.setToggleField('기타수당_여부', '있음', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${isYes ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${isYes ? '✔ ' : ''}있음</button>
+                                <button type="button" onclick="window.setToggleField('기타수당_여부', '없음', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${!isYes ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${!isYes ? '✔ ' : ''}없음</button>
+                            </div>
+                            ${isYes ? `<input type="text" value="${esc(formData['기타수당_내용'] || '')}" placeholder="수당 내역 입력 (예: 식대 200,000원, 직무수당 100,000원)" oninput="window.updateField('기타수당_내용', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">` : ''}`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    // 5. 지급방법 선택 버튼
+                    if (key === '지급방법') {
+                        const isCash = formData['지급방법'] === '직접지급';
+                        const div = document.createElement('div');
+                        div.className = 'space-y-1.5';
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700">임금 지급방법</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="window.setToggleField('지급방법', '직접지급', true)" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition ${isCash ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${isCash ? '✔ ' : ''}근로자 직접(현금) 지급</button>
+                                <button type="button" onclick="window.setToggleField('지급방법', '계좌입금', true)" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition ${!isCash ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${!isCash ? '✔ ' : ''}근로자 명의 계좌 입금</button>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    if (skipKeys.has(key)) return;
+
+                    const div = document.createElement('div');
+                    div.innerHTML = `<label class="block text-xs font-semibold text-slate-700 mb-1">${esc(key)}</label>`;
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.value = formData[key] || '';
+                    inp.className = 'w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none';
+                    inp.oninput = (e) => {
+                        formData[key] = e.target.value;
+                        renderPreview();
+                    };
+                    div.appendChild(inp);
+                    container.appendChild(div);
+                });
+            }
+
+            window.updateField = function (key, val) {
+                formData[key] = val;
+                renderPreview();
+            };
+
+            window.setToggleField = function (key, val, rerenderInputs) {
+                formData[key] = val;
+                if (rerenderInputs) renderInputs();
+                renderPreview();
+            };
+
+            window.resetFormInputs = function () {
+                formData = Object.assign({}, currentContract.fields);
+                renderInputs();
+                renderPreview();
+                showToast('입력 항목이 기본 예시로 초기화되었습니다.', 'info');
+            };
+
+            window.switchSealMode = function (mode) {
+                sealMode = mode;
+                const signBtn = document.getElementById('modeSignBtn');
+                const stampBtn = document.getElementById('modeStampBtn');
+                const signSec = document.getElementById('signPadSection');
+                const stampSec = document.getElementById('stampUploadSection');
+                if (mode === 'sign') {
+                    signBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+                    stampBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    signSec.classList.remove('hidden');
+                    stampSec.classList.add('hidden');
+                } else {
+                    stampBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition';
+                    signBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                    stampSec.classList.remove('hidden');
+                    signSec.classList.add('hidden');
+                }
+                renderPreview();
+            };
+
+            function getSealHtml() {
+                if (sealMode === 'sign' && signatureDataUrl) {
+                    return `<img src="${signatureDataUrl}" alt="서명" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:152px;height:40px;max-width:none;object-fit:contain;pointer-events:none;z-index:20;" />`;
+                }
+                if (sealMode === 'stamp' && stampDataUrl) {
+                    return `<img src="${stampDataUrl}" alt="도장" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;object-fit:contain;pointer-events:none;opacity:0.95;" />`;
+                }
+                return '';
+            }
+
+            function renderFooterSignBlock(d, seal) {
+                return `
+                    <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #d1d5db; font-size: 11px; line-height: 1.5;">
+                        <div style="text-align: center; font-weight: 700; margin-bottom: 8px;"><span class="fill-val">${esc(d['체결_년'])}</span>년 <span class="fill-val">${esc(d['체결_월'])}</span>월 <span class="fill-val">${esc(d['체결_일'])}</span>일</div>
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <div>
+                                <div style="font-weight: 700; margin-bottom: 2px;">(사업주)</div>
+                                <div style="padding-left: 10px;">사업체명 : <span class="fill-val">${esc(d['사업주(회사명)'])}</span> (전화 : <span class="fill-val">${esc(d['사업주 전화'])}</span>)</div>
+                                <div style="padding-left: 10px;">주 소 : <span class="fill-val">${esc(d['사업주 주소'])}</span></div>
+                                <div style="padding-left: 10px; display: flex; align-items: center; gap: 6px;">
+                                    <span>대 표 자 : <span class="fill-val">${esc(d['사업주 대표자'])}</span></span>
+                                    <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 24px;">(서명)${seal}</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; margin-bottom: 2px;">(근로자)</div>
+                                <div style="padding-left: 10px;">주 소 : <span class="fill-val">${esc(d['근로자 주소'])}</span></div>
+                                <div style="padding-left: 10px;">연 락 처 : <span class="fill-val">${esc(d['근로자 연락처'])}</span></div>
+                                <div style="padding-left: 10px;">성 명 : <span class="fill-val">${esc(d['근로자 성명'])}</span> (서명)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderPreview() {
+                const sheet = document.getElementById('a4PreviewSheet');
+                if (!sheet) return;
+                const d = formData;
+                const seal = getSealHtml();
+
+                if (currentContract.id === 'guardian_consent') {
+                    sheet.innerHTML = `
+                        <div class="contract-title">${esc(currentContract.title)}</div>
+                        <div class="contract-body" style="justify-content: flex-start; gap: 14px;">
+                            <div class="contract-clause">
+                                <div style="font-weight:700; margin-bottom:4px;">○ 친권자(후견인) 인적사항</div>
+                                <table class="doc-table">
+                                    <tbody>
+                                        <tr><th style="width:140px;">성 명</th><td>${esc(d['친권자 성명'])}</td><th style="width:120px;">생년월일</th><td>${esc(d['친권자 생년월일'])}</td></tr>
+                                        <tr><th>주 소</th><td colspan="3">${esc(d['친권자 주소'])}</td></tr>
+                                        <tr><th>연락처</th><td>${esc(d['친권자 연락처'])}</td><th>연소근로자와의 관계</th><td>${esc(d['연소근로자와의 관계'])}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="contract-clause">
+                                <div style="font-weight:700; margin-bottom:4px;">○ 연소근로자 인적사항</div>
+                                <table class="doc-table">
+                                    <tbody>
+                                        <tr><th style="width:140px;">성 명</th><td>${esc(d['연소근로자 성명'])} (만 ${esc(d['연소근로자 만 나이'])}세)</td><th style="width:120px;">생년월일</th><td>${esc(d['연소근로자 생년월일'])}</td></tr>
+                                        <tr><th>주 소</th><td colspan="3">${esc(d['연소근로자 주소'])}</td></tr>
+                                        <tr><th>연락처</th><td colspan="3">${esc(d['연소근로자 연락처'])}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="contract-clause">
+                                <div style="font-weight:700; margin-bottom:4px;">○ 사업장 개요</div>
+                                <table class="doc-table">
+                                    <tbody>
+                                        <tr><th style="width:140px;">회사명</th><td>${esc(d['사업장 회사명'])}</td><th style="width:120px;">대표자</th><td>${esc(d['사업장 대표자'])}</td></tr>
+                                        <tr><th>회사주소</th><td colspan="3">${esc(d['사업장 주소'])}</td></tr>
+                                        <tr><th>회사전화</th><td colspan="3">${esc(d['사업장 전화'])}</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div style="text-align:center; font-size:14px; font-weight:600; margin-top:24px; line-height:1.8;">
+                                본인은 위 연소근로자 <span class="fill-val">${esc(d['연소근로자 성명'])}</span> (만 <span class="fill-val">${esc(d['연소근로자 만 나이'])}</span>세)가<br/>
+                                위 사업장에서 근로를 하는 것에 대하여 동의합니다.
+                            </div>
+                        </div>
+                        <div style="text-align:center; font-size:13px; line-height:2; padding-bottom:12px;">
+                            <div style="font-weight:700;"><span class="fill-val">${esc(d['체결_년'])}</span>년 <span class="fill-val">${esc(d['체결_월'])}</span>월 <span class="fill-val">${esc(d['체결_일'])}</span>일</div>
+                            <div style="display:inline-flex; align-items:center; gap:8px;">
+                                <span>친권자(후견인) : <span class="fill-val">${esc(d['친권자 성명'])}</span></span>
+                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:48px; height:24px;">(인)${seal}</span>
+                            </div>
+                            <div style="font-size:11px; color:#4b5563; margin-top:6px;">첨부 : 가족관계증명서 1부</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (currentContract.id === 'part_time') {
+                    const bonusTxt = d['상여금_여부'] === '있음'
+                        ? `있음 [✔] (${esc(d['상여금_금액'] || '   ')}), 없음 [ ]`
+                        : `있음 [ ], 없음 [✔]`;
+                    const allowTxt = d['기타수당_여부'] === '있음'
+                        ? `있음 [✔] (${esc(d['기타수당_내용'] || '   ')}), 없음 [ ]`
+                        : `있음 [ ], 없음 [✔]`;
+                    const payTxt = d['지급방법'] === '직접지급'
+                        ? `근로자에게 직접(현금)지급 [✔], 근로자 명의 계좌에 입금 [ ]`
+                        : `근로자에게 직접(현금)지급 [ ], 근로자 명의 계좌에 입금 [✔]`;
+
+                    sheet.innerHTML = `
+                        <div class="contract-title">${esc(currentContract.title)}</div>
+                        <div class="contract-body">
+                            <p class="contract-clause"><span class="fill-val">${esc(d['사업주(회사명)'])}</span>(이하 “사업주”라 함)과(와) <span class="fill-val">${esc(d['근로자 성명'])}</span>(이하 “근로자”라 함)은 다음과 같이 근로계약을 체결한다.</p>
+                            <div class="contract-clause">1. 근로개시일 : <span class="fill-val">${esc(d['개시_년'])}</span>년 <span class="fill-val">${esc(d['개시_월'])}</span>월 <span class="fill-val">${esc(d['개시_일'])}</span>일부터</div>
+                            <div class="contract-clause">2. 근무장소 : <span class="fill-val">${esc(d['근무장소'])}</span></div>
+                            <div class="contract-clause">3. 업무의 내용 : <span class="fill-val">${esc(d['업무의 내용'])}</span></div>
+                            <div class="contract-clause">4. 근로일 및 근로일별 근로시간
+                                <table class="doc-table">
+                                    <thead><tr><th style="width: 75px;">요일</th><th>월요일</th><th>화요일</th><th>수요일</th><th>목요일</th><th>금요일</th><th>토요일</th></tr></thead>
+                                    <tbody>
+                                        <tr><th>근로일별<br/>근로·휴게</th><td>${esc(d['월요일 근로'])}</td><td>${esc(d['화요일 근로'])}</td><td>${esc(d['수요일 근로'])}</td><td>${esc(d['목요일 근로'])}</td><td>${esc(d['금요일 근로'])}</td><td>${esc(d['토요일 근로'])}</td></tr>
+                                    </tbody>
+                                </table>
+                                <div class="contract-sub">○ 주휴일 : <span class="fill-val">${esc(d['주휴일'])}</span> (공휴일·대체공휴일 및 근로자의 날은 유급휴일로 함)</div>
+                            </div>
+                            <div class="contract-clause">5. 임금
+                                <div class="contract-sub">- 시간(일, 월)급 : <span class="fill-val">${esc(d['임금(시급)'])}</span> / 초과근로에 대한 가산임금률 : <span class="fill-val">${esc(d['초과근로 가산임금률'])}</span></div>
+                                <div class="contract-ref">※ 단시간근로자와 사용자 사이에 근로하기로 정한 시간을 초과하여 근로하면 법정 근로시간 내라도 통상임금의 100분의 50 이상의 가산임금 지급</div>
+                                <div class="contract-sub">- 상여금 : ${bonusTxt} / 그 밖의 수당 : ${allowTxt}</div>
+                                <div class="contract-sub">- 임금지급일 : <span class="fill-val">${esc(d['임금지급일'])}</span> (휴일의 경우는 전날 지급)</div>
+                                <div class="contract-sub">- 지급방법 : ${payTxt}</div>
+                            </div>
+                            <div class="contract-clause">6. 연차유급휴가<div class="contract-sub">- 통상근로자의 근로시간에 비례하여 연차유급휴가 부여</div></div>
+                            <div class="contract-clause">7. 사회보험 적용여부<div class="contract-sub">- 4대 사회보험(고용·산재·국민·건강) 적용(가입)을 원칙으로 함 (<span class="fill-val">${esc(d['사회보험 예외사항'])}</span>)</div></div>
+                            <div class="contract-clause">8. 근로계약서 교부<div class="contract-sub">- 사업주는 근로계약을 체결함과 동시에 본 계약서를 사본하여 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 이행)</div></div>
+                            <div class="contract-clause">9. 근로계약, 취업규칙 등의 성실한 이행의무<div class="contract-sub">- 사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</div></div>
+                            <div class="contract-clause">10. 그 밖의 사항<div class="contract-sub">- 이 계약에 정함이 없는 사항은 근로관계법령에 따름</div></div>
+                        </div>
+                        ${renderFooterSignBlock(d, seal)}
+                    `;
+                    return;
+                }
+
+                // 1, 2, 3, 5번 공통 표준근로계약서 레이아웃
+                const isYouth = currentContract.id === 'youth';
+                const isDaily = currentContract.id === 'daily_construction';
+                const periodLine = (currentContract.id === 'fixed_term' || isDaily)
+                    ? `1. 근로계약기간 : <span class="fill-val">${esc(d['근로계약기간'])}</span>`
+                    : `1. 근로개시일 : <span class="fill-val">${esc(d['개시_년'])}</span>년 <span class="fill-val">${esc(d['개시_월'])}</span>월 <span class="fill-val">${esc(d['개시_일'])}</span>일부터`;
+
+                const workTimeLine = `<span class="fill-val">${esc(d['근무_시작시'])}</span>시 <span class="fill-val">${esc(d['근무_시작분'])}</span>분 ~ <span class="fill-val">${esc(d['근무_종료시'])}</span>시 <span class="fill-val">${esc(d['근무_종료분'])}</span>분 (휴게 : <span class="fill-val">${esc(d['휴게_시작시'])}</span>시 <span class="fill-val">${esc(d['휴게_시작분'])}</span>분 ~ <span class="fill-val">${esc(d['휴게_종료시'])}</span>시 <span class="fill-val">${esc(d['휴게_종료분'])}</span>분) (1일 <span class="fill-val">${esc(d['1일_시간'])}</span>시간, 1주 <span class="fill-val">${esc(d['1주_시간'])}</span>시간)`;
+
+                const workTimeExtra = isYouth
+                    ? `<div class="contract-ref">※(참고) 18세 미만인 자의 근로시간은 1일 7시간, 1주에 35시간을 초과하지 못함</div>`
+                    : (isDaily ? `<div class="contract-sub">- 휴게시간 : <span class="fill-val">${esc(d['휴게시간'])}</span></div>` : '');
+
+                const bonusLine = d['상여금_여부'] === '있음'
+                    ? `있음 [✔] (<span class="fill-val">${esc(d['상여금_금액'] || '   ')}</span>), 없음 [ ]`
+                    : `있음 [ ], 없음 [✔]`;
+                const allowLine = d['기타수당_여부'] === '있음'
+                    ? `있음 [✔] (<span class="fill-val">${esc(d['기타수당_내용'] || '   ')}</span>), 없음 [ ]`
+                    : `있음 [ ], 없음 [✔]`;
+                const payLine = d['지급방법'] === '직접지급'
+                    ? `근로자에게 직접(현금)지급 [✔], 근로자 명의 계좌에 입금 [ ]`
+                    : `근로자에게 직접(현금)지급 [ ], 근로자 명의 계좌에 입금 [✔]`;
+
+                const extraYouthClause = isYouth
+                    ? `<div class="contract-clause">8. 가족관계증명서 및 동의서<div class="contract-sub">- 가족관계증명서(<span class="fill-val">${esc(d['가족관계증명서 제출'])}</span>), 친권자·후견인 동의서(<span class="fill-val">${esc(d['친권자 동의서 구비'])}</span>)</div></div>`
+                    : '';
+
+                const numOffset = isYouth ? 1 : 0;
+
+                sheet.innerHTML = `
+                    <div class="contract-title">${esc(currentContract.title)}</div>
+                    <div class="contract-body">
+                        <p class="contract-clause"><span class="fill-val">${esc(d['사업주(회사명)'])}</span>(이하 “사업주”라 함)과(와) <span class="fill-val">${esc(d['근로자 성명'])}</span>(이하 “근로자”라 함)은 다음과 같이 근로계약을 체결한다.</p>
+                        <div class="contract-clause">${periodLine}</div>
+                        <div class="contract-clause">2. 근무장소 : <span class="fill-val">${esc(d['근무장소'])}</span></div>
+                        <div class="contract-clause">3. 업무의 내용 : <span class="fill-val">${esc(d['업무의 내용'] || d['업무의 내용(직종)'])}</span></div>
+                        <div class="contract-clause">4. 소정근로시간 : ${workTimeLine}${workTimeExtra}</div>
+                        <div class="contract-clause">5. 근무일/휴일 : <span class="fill-val">${esc(d['근무일/휴일'])}</span>
+                            <div class="contract-sub">공휴일(대체공휴일 포함)은 근로기준법이 정하는 바에 따르며, 근로자의 날은 유급휴일로 함</div>
+                        </div>
+                        <div class="contract-clause">6. 임금
+                            <div class="contract-sub">- 월(일, 시간)급 : <span class="fill-val">${esc(d['임금(월/일/시급)'] || d['임금(시급)'] || d['임금(일급)'])}</span></div>
+                            <div class="contract-sub">- 상여금 : ${bonusLine} / 그 밖의 수당(약정수당) : ${allowLine}</div>
+                            <div class="contract-sub">- 임금지급일 : <span class="fill-val">${esc(d['임금지급일'])}</span> (휴일의 경우는 전날 지급)</div>
+                            <div class="contract-sub">- 지급방법 : ${payLine}</div>
+                        </div>
+                        <div class="contract-clause">7. 연차유급휴가<div class="contract-sub">- 연차유급휴가는 근로기준법에서 정하는 바에 따라 부여함</div></div>
+                        ${extraYouthClause}
+                        <div class="contract-clause">${8 + numOffset}. 사회보험 적용여부
+                            <div class="contract-sub">- 4대 사회보험(고용보험, 산재보험, 국민연금, 건강보험) 적용(가입)을 원칙으로 함</div>
+                            <div class="contract-ref">※(참고) 예외사항 및 사유 : <span class="fill-val">${esc(d['사회보험 예외사항'])}</span></div>
+                        </div>
+                        <div class="contract-clause">${9 + numOffset}. 근로계약서 교부<div class="contract-sub">- 사업주는 근로계약을 체결함과 동시에 본 계약서를 사본하여 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 이행)</div></div>
+                        <div class="contract-clause">${10 + numOffset}. 근로계약, 취업규칙 등의 성실한 이행의무<div class="contract-sub">- 사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</div></div>
+                        <div class="contract-clause">${11 + numOffset}. 그 밖의 사항<div class="contract-sub">- ${isYouth ? '13세 이상 15세 미만인 자에 대해서는 고용노동부장관으로부터 취직인허증을 교부받아야 하며, ' : ''}이 계약에 정함이 없는 사항은 근로관계법령에 따름</div></div>
+                    </div>
+                    ${renderFooterSignBlock(d, seal)}
+                `;
+            }
+
+            let sigCanvas, sigCtx, isDrawingSig = false;
+            function initSigPad() {
+                sigCanvas = document.getElementById('signatureCanvas');
+                if (!sigCanvas) return;
+                sigCtx = sigCanvas.getContext('2d');
+                sigCtx.strokeStyle = '#111827';
+                sigCtx.lineWidth = 2.4;
+                sigCtx.lineCap = 'round';
+                sigCtx.lineJoin = 'round';
+
+                const getPos = (e) => {
+                    const rect = sigCanvas.getBoundingClientRect();
+                    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                    return { x: (cx - rect.left) * (sigCanvas.width / rect.width), y: (cy - rect.top) * (sigCanvas.height / rect.height) };
+                };
+                const start = (e) => { if (e.cancelable) e.preventDefault(); isDrawingSig = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+                const move = (e) => { if (!isDrawingSig) return; if (e.cancelable) e.preventDefault(); const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+                const end = () => { if (!isDrawingSig) return; isDrawingSig = false; signatureDataUrl = sigCanvas.toDataURL('image/png'); renderPreview(); };
+
+                sigCanvas.addEventListener('mousedown', start);
+                sigCanvas.addEventListener('mousemove', move);
+                sigCanvas.addEventListener('mouseup', end);
+                sigCanvas.addEventListener('mouseleave', end);
+                sigCanvas.addEventListener('touchstart', start, { passive: false });
+                sigCanvas.addEventListener('touchmove', move, { passive: false });
+                sigCanvas.addEventListener('touchend', end);
+            }
+
+            window.clearSignaturePad = function () {
+                if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+                signatureDataUrl = '';
+                renderPreview();
+            };
+
+            window.handleStampFileSelect = function (e) {
+                const f = e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    stampDataUrl = ev.target.result;
+                    document.getElementById('clearStampBtn').classList.remove('hidden');
+                    renderPreview();
+                    showToast('도장이 적용되었습니다.', 'success');
+                };
+                reader.readAsDataURL(f);
+            };
+
+            window.clearStampUpload = function () {
+                stampDataUrl = '';
+                document.getElementById('stampImageInput').value = '';
+                document.getElementById('clearStampBtn').classList.add('hidden');
+                renderPreview();
+            };
+
+            window.printA4Document = () => window.print();
+
+            window.downloadA4Pdf = async function () {
+                const src = document.getElementById('a4PreviewSheet');
+                if (!src || !window.html2canvas || !window.jspdf) return;
+                showToast('A4 PDF를 생성 중입니다...', 'info');
+                const host = document.createElement('div');
+                host.style.cssText = 'position:fixed;left:0;top:0;width:794px;height:1123px;z-index:-9999;background:#fff;overflow:hidden;';
+                const clone = src.cloneNode(true);
+                clone.style.transform = 'none';
+                clone.style.margin = '0';
+                clone.style.boxShadow = 'none';
+                host.appendChild(clone);
+                document.body.appendChild(host);
+                try {
+                    const canvas = await window.html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 794, height: 1123 });
+                    const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, 210, 297);
+                    pdf.save(currentContract.title + '_각종양식.pdf');
+                    showToast('PDF 저장이 완료되었습니다.', 'success');
+                } finally {
+                    host.remove();
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                renderSubButtons();
+                initSigPad();
+                window.selectContract('indefinite');
+            });
+        })();
+    </script>
+</body>
+</html>
