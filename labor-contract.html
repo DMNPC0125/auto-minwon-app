@@ -118,7 +118,7 @@
         .doc-table th,
         .doc-table td {
             border: 1px solid #333333;
-            padding: 4px 5px;
+            padding: 5px 6px;
             text-align: center;
             vertical-align: middle;
             word-break: keep-all;
@@ -152,6 +152,10 @@
 
         @media print {
             @page { size: A4 portrait; margin: 0; }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             html, body {
                 width: 210mm !important;
                 height: 297mm !important;
@@ -221,7 +225,6 @@
 
             <!-- 전체 카테고리 통합 이동 메뉴 -->
             <nav aria-label="주요 서비스 메뉴" class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl flex-wrap">
-                <a href="index.html" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition">홈</a>
                 <a href="labor-contract.html" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white transition shadow-sm">표준근로계약서</a>
                 <a href="editor.html?tab=hr" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition">인사·노무 서식</a>
                 <a href="editor.html?tab=civil" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition">부동산·민사 서식</a>
@@ -229,8 +232,11 @@
                 <a href="editor.html?tab=request" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 hover:bg-slate-700 transition">이 양식이 필요해!</a>
             </nav>
 
-            <!-- 우측 첫화면 바로가기 버튼 -->
+            <!-- 우측 관리자 로그인 및 첫화면 바로가기 버튼 -->
             <div class="flex items-center gap-2">
+                <button type="button" id="adminLoginBtn" onclick="window.openAdminLoginModal()" class="text-xs text-slate-400 hover:text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 transition">관리자</button>
+                <button type="button" id="adminDashboardBtn" onclick="window.openAdminDashboard()" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow transition">관리자 통계/관리</button>
+                <button type="button" id="adminLogoutBtn" onclick="window.handleAdminLogout()" class="hidden text-xs text-red-400 hover:text-red-300 px-2 py-1.5">로그아웃</button>
                 <a href="index.html" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
                     <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -284,30 +290,40 @@
             </div>
 
             <!-- 동적 입력 필드 -->
-            <div id="dynamicFieldsContainer" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+            <div id="dynamicFieldsContainer" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
 
-            <!-- 서명 / 도장 날인 -->
+            <!-- 서명 / 도장 날인 (대상 선택형: 사업주/친권자 vs 근로자/연소근로자) -->
             <div class="border-t border-slate-100 pt-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-bold text-slate-700">서명 및 날인 (사업주 / 친권자)</h2>
-                    <span class="text-[11px] text-blue-600 font-medium">공식 18mm 규격</span>
+                    <h2 class="text-xs font-bold text-slate-700">서명 및 직인 날인 (18mm 공식 규격)</h2>
+                    <span class="text-[11px] text-blue-600 font-medium">쌍방 날인 지원</span>
                 </div>
+
+                <!-- 날인 대상 선택 (사업주/친권자 vs 근로자/연소근로자) -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="targetPartyABtn" onclick="window.switchSealTarget('partyA')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition">사업주 (또는 친권자)</button>
+                    <button type="button" id="targetPartyBBtn" onclick="window.switchSealTarget('partyB')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">근로자 (또는 연소근로자)</button>
+                </div>
+
+                <!-- 날인 방식 전환 탭 -->
                 <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
                     <button type="button" id="modeSignBtn" onclick="window.switchSealMode('sign')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">자필 서명</button>
                     <button type="button" id="modeStampBtn" onclick="window.switchSealMode('stamp')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">도장 업로드</button>
                 </div>
+
                 <div id="signPadSection" class="space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] text-slate-500">아래 칸에 마우스 또는 터치로 서명하세요.</span>
+                        <span id="sealTargetGuideText" class="text-[11px] text-slate-500">[사업주/친권자] 서명을 아래 칸에 그려주세요.</span>
                         <button type="button" onclick="window.clearSignaturePad()" class="text-[11px] text-red-600 hover:text-red-700 font-semibold underline">지우기</button>
                     </div>
                     <div class="border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
                         <canvas id="signatureCanvas" width="380" height="100" class="w-full h-24 touch-none cursor-crosshair block"></canvas>
                     </div>
                 </div>
+
                 <div id="stampUploadSection" class="hidden space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] text-slate-500">직경 18mm 공식 인감 크기로 배치됩니다.</span>
+                        <span id="stampTargetGuideText" class="text-[11px] text-slate-500">[사업주/친권자] 직경 18mm 공식 인감 크기 배치</span>
                         <button type="button" id="clearStampBtn" onclick="window.clearStampUpload()" class="hidden text-[11px] text-red-600 hover:text-red-700 font-semibold underline">도장 제거</button>
                     </div>
                     <input type="file" id="stampImageInput" accept="image/*" onchange="window.handleStampFileSelect(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" />
@@ -415,6 +431,89 @@
     </footer>
 
     <!-- ===================================================================== -->
+    <!-- [MODAL 1] 관리자 로그인 모달 (이메일/비밀번호 + Google 계정 로그인) -->
+    <!-- ===================================================================== -->
+    <div id="adminLoginModal" class="hidden no-print fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">관리자 인증</h3>
+                <button type="button" onclick="window.closeAdminLoginModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+            </div>
+            <form onsubmit="window.handleAdminEmailLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">관리자 이메일</label>
+                    <input type="email" id="adminEmailInput" required placeholder="admin@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">비밀번호</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                </div>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">이메일로 로그인</button>
+            </form>
+            <div class="relative flex py-1 items-center">
+                <div class="grow border-t border-slate-200"></div>
+                <span class="shrink mx-3 text-[11px] text-slate-400">또는</span>
+                <div class="grow border-t border-slate-200"></div>
+            </div>
+            <button type="button" onclick="window.handleAdminGoogleLogin()" class="w-full bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs py-2.5 rounded-xl border border-slate-300 flex items-center justify-center gap-2 transition">
+                <span>Google 관리자 계정으로 로그인</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- [MODAL 2] 관리자 통합 대시보드 (실시간 방문자 통계 + 서식 요청 관리) -->
+    <!-- ===================================================================== -->
+    <div id="adminDashboardModal" class="hidden no-print fixed inset-0 z-[95] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold text-amber-600 uppercase">Admin Control Panel</span>
+                    <h3 class="text-lg font-bold text-slate-900">실시간 방문자 통계 &amp; 게시판 관리 대시보드</h3>
+                </div>
+                <button type="button" onclick="window.closeAdminDashboard()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+            </div>
+
+            <!-- 실시간 방문자 통계 요약 카드 -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-sm font-bold text-slate-800">1. 실시간 홈페이지 방문자 및 이용 현황</h4>
+                    <button type="button" onclick="window.resetVisitorStats()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                        방문자 통계 초기화 (0부터 다시 집계)
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-blue-50 border border-blue-100 p-3.5 rounded-xl">
+                        <div class="text-[11px] text-blue-700 font-semibold">오늘 순방문자 (UV)</div>
+                        <div id="statTodayUv" class="text-2xl font-extrabold text-blue-950 mt-1">0명</div>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-100 p-3.5 rounded-xl">
+                        <div class="text-[11px] text-indigo-700 font-semibold">오늘 페이지뷰 (PV)</div>
+                        <div id="statTodayPv" class="text-2xl font-extrabold text-indigo-950 mt-1">0회</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-3.5 rounded-xl">
+                        <div class="text-[11px] text-emerald-700 font-semibold">누적 총 방문자</div>
+                        <div id="statTotalUv" class="text-2xl font-extrabold text-emerald-950 mt-1">0명</div>
+                    </div>
+                    <div class="bg-slate-100 border border-slate-200 p-3.5 rounded-xl">
+                        <div class="text-[11px] text-slate-600 font-semibold">누적 총 페이지뷰</div>
+                        <div id="statTotalPv" class="text-2xl font-extrabold text-slate-900 mt-1">0회</div>
+                    </div>
+                </div>
+                <div id="statPopularTemplates" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
+                    인기 서식 이용 통계 집계 중...
+                </div>
+            </div>
+
+            <!-- 관리자 요청 게시판 관리 리스트 -->
+            <div class="space-y-3">
+                <h4 class="text-sm font-bold text-slate-800">2. '이 양식이 필요해!' 요청 게시글 관리 (상태 변경 / 답변 / 삭제)</h4>
+                <div id="adminRequestsManageList" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- [SCRIPT 1] 표준근로계약서 6종 템플릿 · A4 PDF · 싸인/도장 로직 -->
     <!-- ===================================================================== -->
     <script>
@@ -424,7 +523,7 @@
                 return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             }
 
-            function showToast(msg, type) {
+            window.showToast = function (msg, type) {
                 const c = document.getElementById('toastContainer');
                 if (!c) return;
                 const el = document.createElement('div');
@@ -433,67 +532,83 @@
                 el.innerText = msg;
                 c.appendChild(el);
                 setTimeout(() => { el.remove(); }, 3000);
+            };
+            const showToast = window.showToast;
+
+            function formatDotDate(y, m, d) {
+                const yy = String(y || '').trim();
+                const mm = String(m || '').trim().padStart(2, '0');
+                const dd = String(d || '').trim().padStart(2, '0');
+                if (!yy) return '';
+                return `${yy}. ${mm}. ${dd}.`;
             }
 
-            // 6종 표준근로계약서 데이터 정의
+            const now = new Date();
+            const TODAY = {
+                y: String(now.getFullYear()),
+                m: String(now.getMonth() + 1).padStart(2, '0'),
+                d: String(now.getDate()).padStart(2, '0')
+            };
+
             const CONTRACTS = [
                 {
                     id: 'indefinite',
                     shortName: '1. 기간의 정함 없음',
-                    title: '표준근로계약서(기간의 정함이 없는 경우)',
+                    title: '표준근로계약서 (기간의 정함이 없는 경우)',
                     fields: {
                         '사업주(회사명)': '주식회사 한국상사',
                         '근로자 성명': '김 민 수',
-                        '개시_년': '2026', '개시_월': '1', '개시_일': '2',
-                        '근무장소': '서울특별시 강남구 테헤란로 123 본사',
+                        '개시_년': TODAY.y, '개시_월': TODAY.m, '개시_일': TODAY.d,
+                        '근무장소': '서울특별시 강남구 테헤란로 123',
                         '업무의 내용': '경영지원 및 일반 사무업무',
                         '근무_시작시': '09', '근무_시작분': '00', '근무_종료시': '18', '근무_종료분': '00',
                         '휴게_시작시': '12', '휴게_시작분': '00', '휴게_종료시': '13', '휴게_종료분': '00',
                         '1일_시간': '8', '1주_시간': '40',
-                        '근무일/휴일': '매주 5일 근무(근무요일: 월~금), 주휴일 매주 일요일',
-                        '임금(월/일/시급)': '월급 3,000,000원',
+                        '근무일/휴일': '매주 5일 근무(월~금), 주휴일 매주 일요일',
+                        '임금(월/일/시급)': '월급 3,200,000원',
                         '상여금_여부': '없음',
                         '상여금_금액': '',
                         '기타수당_여부': '있음',
                         '기타수당_내용': '식대 200,000원',
                         '임금지급일': '매월 25일',
                         '지급방법': '계좌입금',
-                        '사회보험 예외사항': '해당 없음 (4대 사회보험 전원 가입)',
-                        '체결_년': '2026', '체결_월': '1', '체결_일': '2',
+                        '사회보험 예외사항': '해당 없음 (4대 사회보험 가입)',
+                        '체결_년': TODAY.y, '체결_월': TODAY.m, '체결_일': TODAY.d,
                         '사업주 주소': '서울특별시 강남구 테헤란로 123',
                         '사업주 전화': '02-1234-5678',
                         '사업주 대표자': '홍 길 동',
-                        '근로자 주소': '서울특별시 송파구 올림픽로 300',
+                        '근로자 주소': '경기도 성남시 분당구 판교역로 235',
                         '근로자 연락처': '010-1234-5678'
                     }
                 },
                 {
                     id: 'fixed_term',
-                    shortName: '2. 기간의 정함 있음',
-                    title: '표준근로계약서(기간의 정함이 있는 경우)',
+                    shortName: '2. 기간제(계약직)',
+                    title: '표준근로계약서 (기간의 정함이 있는 경우)',
                     fields: {
                         '사업주(회사명)': '주식회사 한국상사',
-                        '근로자 성명': '이 서 연',
-                        '근로계약기간': '2026년 1월 2일부터 2026년 12월 31일까지',
-                        '근무장소': '경기도 성남시 분당구 판교역로 235',
-                        '업무의 내용': '마케팅 프로젝트 운영 지원',
+                        '근로자 성명': '이 지 은',
+                        '계약시작_년': TODAY.y, '계약시작_월': TODAY.m, '계약시작_일': TODAY.d,
+                        '계약종료_년': TODAY.y, '계약종료_월': '12', '계약종료_일': '31',
+                        '근무장소': '서울특별시 강남구 테헤란로 123',
+                        '업무의 내용': '프로젝트 운영 보조 및 데이터 관리',
                         '근무_시작시': '09', '근무_시작분': '00', '근무_종료시': '18', '근무_종료분': '00',
                         '휴게_시작시': '12', '휴게_시작분': '00', '휴게_종료시': '13', '휴게_종료분': '00',
                         '1일_시간': '8', '1주_시간': '40',
-                        '근무일/휴일': '매주 5일 근무(근무요일: 월~금), 주휴일 매주 일요일',
+                        '근무일/휴일': '매주 5일 근무(월~금), 주휴일 매주 일요일',
                         '임금(월/일/시급)': '월급 2,800,000원',
                         '상여금_여부': '없음',
                         '상여금_금액': '',
                         '기타수당_여부': '없음',
                         '기타수당_내용': '',
-                        '임금지급일': '매월 말일',
+                        '임금지급일': '매월 25일',
                         '지급방법': '계좌입금',
-                        '사회보험 예외사항': '해당 없음 (4대 사회보험 전원 가입)',
-                        '체결_년': '2026', '체결_월': '1', '체결_일': '2',
-                        '사업주 주소': '경기도 성남시 분당구 판교역로 235',
-                        '사업주 전화': '031-1234-5678',
+                        '사회보험 예외사항': '해당 없음 (4대 사회보험 가입)',
+                        '체결_년': TODAY.y, '체결_월': TODAY.m, '체결_일': TODAY.d,
+                        '사업주 주소': '서울특별시 강남구 테헤란로 123',
+                        '사업주 전화': '02-1234-5678',
                         '사업주 대표자': '홍 길 동',
-                        '근로자 주소': '경기도 용인시 수지구 포은대로 100',
+                        '근로자 주소': '서울특별시 송파구 올림픽로 300',
                         '근로자 연락처': '010-9876-5432'
                     }
                 },
@@ -504,7 +619,7 @@
                     fields: {
                         '사업주(회사명)': '카페 행복상점',
                         '근로자 성명': '박 하 늘',
-                        '개시_년': '2026', '개시_월': '1', '개시_일': '5',
+                        '개시_년': TODAY.y, '개시_월': TODAY.m, '개시_일': TODAY.d,
                         '근무장소': '서울특별시 마포구 양화로 160',
                         '업무의 내용': '매장 음료 제조 보조 및 정리',
                         '근무_시작시': '16', '근무_시작분': '00', '근무_종료시': '20', '근무_종료분': '30',
@@ -521,7 +636,7 @@
                         '가족관계증명서 제출': '제출 완료',
                         '친권자 동의서 구비': '구비 완료',
                         '사회보험 예외사항': '해당 없음 (4대 사회보험 가입)',
-                        '체결_년': '2026', '체결_월': '1', '체결_일': '5',
+                        '체결_년': TODAY.y, '체결_월': TODAY.m, '체결_일': TODAY.d,
                         '사업주 주소': '서울특별시 마포구 양화로 160',
                         '사업주 전화': '02-333-4444',
                         '사업주 대표자': '최 영 희',
@@ -535,20 +650,20 @@
                     title: '친권자(후견인) 동의서',
                     fields: {
                         '친권자 성명': '박 철 수',
-                        '친권자 생년월일': '1978. 04. 15.',
+                        '친권자_생년_년': '1978', '친권자_생년_월': '04', '친권자_생년_일': '15',
                         '친권자 주소': '서울특별시 마포구 월드컵로 50',
                         '친권자 연락처': '010-7777-8888',
                         '연소근로자와의 관계': '부(父)',
                         '연소근로자 성명': '박 하 늘',
                         '연소근로자 만 나이': '17',
-                        '연소근로자 생년월일': '2009. 03. 10.',
+                        '연소근로자_생년_년': '2009', '연소근로자_생년_월': '03', '연소근로자_생년_일': '10',
                         '연소근로자 주소': '서울특별시 마포구 월드컵로 50',
                         '연소근로자 연락처': '010-1111-2222',
                         '사업장 회사명': '카페 행복상점',
                         '사업장 주소': '서울특별시 마포구 양화로 160',
                         '사업장 대표자': '최 영 희',
                         '사업장 전화': '02-333-4444',
-                        '체결_년': '2026', '체결_월': '1', '체결_일': '5'
+                        '체결_년': TODAY.y, '체결_월': TODAY.m, '체결_일': TODAY.d
                     }
                 },
                 {
@@ -558,7 +673,8 @@
                     fields: {
                         '사업주(회사명)': '대한건설 주식회사',
                         '근로자 성명': '정 대 만',
-                        '근로계약기간': '2026년 2월 1일부터 2026년 2월 28일까지',
+                        '계약시작_년': TODAY.y, '계약시작_월': '2', '계약시작_일': '1',
+                        '계약종료_년': TODAY.y, '계약종료_월': '2', '계약종료_일': '28',
                         '근무장소': '경기도 평택시 고덕신도시 A-12 현장',
                         '업무의 내용(직종)': '형틀목공 및 현장 정리',
                         '근무_시작시': '07', '근무_시작분': '00', '근무_종료시': '17', '근무_종료분': '00',
@@ -574,7 +690,7 @@
                         '임금지급일': '매월 15일',
                         '지급방법': '계좌입금',
                         '사회보험 예외사항': '건설일용근로자 기준 고용·산재·국민·건강 가입 적용',
-                        '체결_년': '2026', '체결_월': '2', '체결_일': '1',
+                        '체결_년': TODAY.y, '체결_월': TODAY.m, '체결_일': TODAY.d,
                         '사업주 주소': '서울특별시 서초구 사임당로 88',
                         '사업주 전화': '02-555-6666',
                         '사업주 대표자': '강 백 호',
@@ -589,7 +705,7 @@
                     fields: {
                         '사업주(회사명)': '주식회사 한국상사',
                         '근로자 성명': '윤 수 진',
-                        '개시_년': '2026', '개시_월': '1', '개시_일': '5',
+                        '개시_년': TODAY.y, '개시_월': TODAY.m, '개시_일': TODAY.d,
                         '근무장소': '서울특별시 강남구 테헤란로 123',
                         '업무의 내용': '고객응대 및 매장 관리',
                         '월요일 근로': '6시간 (09:00~16:00 / 휴게 12:00~13:00)',
@@ -608,7 +724,7 @@
                         '임금지급일': '매월 25일',
                         '지급방법': '계좌입금',
                         '사회보험 예외사항': '해당 없음 (4대 사회보험 가입)',
-                        '체결_년': '2026', '체결_월': '1', '체결_일': '5',
+                        '체결_년': TODAY.y, '체결_월': TODAY.m, '체결_일': TODAY.d,
                         '사업주 주소': '서울특별시 강남구 테헤란로 123',
                         '사업주 전화': '02-1234-5678',
                         '사업주 대표자': '홍 길 동',
@@ -620,35 +736,69 @@
 
             let currentContract = CONTRACTS[0];
             let formData = Object.assign({}, currentContract.fields);
-            let sealMode = 'sign';
-            let signatureDataUrl = '';
-            let stampDataUrl = '';
+
+            // 쌍방 날인 상태 관리 (partyA: 사업주/친권자, partyB: 근로자/연소근로자)
+            let activeSealTarget = 'partyA';
+            const sealStore = {
+                partyA: { mode: 'sign', signUrl: '', stampUrl: '' },
+                partyB: { mode: 'sign', signUrl: '', stampUrl: '' }
+            };
 
             function renderSubButtons() {
-                const box = document.getElementById('subTemplateButtons');
-                box.innerHTML = CONTRACTS.map(c =>
-                    `<button type="button" data-id="${c.id}" onclick="window.selectContract('${c.id}')" class="sub-tpl-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition">${c.shortName}</button>`
-                ).join('');
+                const container = document.getElementById('subTemplateButtons');
+                if (!container) return;
+                container.innerHTML = '';
+                CONTRACTS.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.id = 'subtpl-' + c.id;
+                    btn.innerText = c.shortName;
+                    btn.className = 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition';
+                    btn.onclick = () => window.selectContract(c.id);
+                    container.appendChild(btn);
+                });
             }
 
             window.selectContract = function (id) {
-                currentContract = CONTRACTS.find(c => c.id === id) || CONTRACTS[0];
-                formData = Object.assign({}, currentContract.fields);
+                const found = CONTRACTS.find(c => c.id === id) || CONTRACTS[0];
+                currentContract = found;
+                formData = Object.assign({}, found.fields);
 
-                document.querySelectorAll('.sub-tpl-btn').forEach(btn => {
-                    const active = btn.getAttribute('data-id') === currentContract.id;
-                    btn.className = active
-                        ? 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-500 text-white shadow-sm whitespace-nowrap'
-                        : 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-700/70 text-slate-300 hover:bg-slate-700 hover:text-white whitespace-nowrap';
+                document.querySelectorAll('.sub-tpl-btn').forEach(b => {
+                    b.className = 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-700/70 text-slate-300 hover:bg-slate-700 hover:text-white whitespace-nowrap transition';
                 });
+                const activeBtn = document.getElementById('subtpl-' + found.id);
+                if (activeBtn) {
+                    activeBtn.className = 'sub-tpl-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-500 text-white shadow-sm whitespace-nowrap transition';
+                }
 
-                document.getElementById('selectedTemplateBadge').innerText = currentContract.shortName;
+                const badge = document.getElementById('selectedTemplateBadge');
+                if (badge) badge.innerText = found.shortName;
+
                 renderInputs();
                 renderPreview();
 
                 if (typeof window.trackTemplateUsage === 'function') {
-                    window.trackTemplateUsage(currentContract.id);
+                    window.trackTemplateUsage(found.id);
                 }
+            };
+
+            window.updateField = function (key, val) {
+                formData[key] = val;
+                renderPreview();
+            };
+
+            window.setToggleField = function (key, val, reRenderInputs) {
+                formData[key] = val;
+                if (reRenderInputs) renderInputs();
+                renderPreview();
+            };
+
+            window.resetFormInputs = function () {
+                formData = Object.assign({}, currentContract.fields);
+                renderInputs();
+                renderPreview();
+                showToast('입력 항목이 기본 예시로 초기화되었습니다.', 'info');
             };
 
             function renderInputs() {
@@ -657,6 +807,10 @@
 
                 const skipKeys = new Set([
                     '개시_년', '개시_월', '개시_일',
+                    '계약시작_년', '계약시작_월', '계약시작_일',
+                    '계약종료_년', '계약종료_월', '계약종료_일',
+                    '친권자_생년_년', '친권자_생년_월', '친권자_생년_일',
+                    '연소근로자_생년_년', '연소근로자_생년_월', '연소근로자_생년_일',
                     '체결_년', '체결_월', '체결_일',
                     '근무_시작시', '근무_시작분', '근무_종료시', '근무_종료분',
                     '휴게_시작시', '휴게_시작분', '휴게_종료시', '휴게_종료분', '1일_시간', '1주_시간',
@@ -677,6 +831,51 @@
                                 ${numInput('개시_년', '2026', 'w-16')} <span>년</span>
                                 ${numInput('개시_월', '1', 'w-12')} <span>월</span>
                                 ${numInput('개시_일', '2', 'w-12')} <span>일부터</span>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    if (key === '계약시작_년') {
+                        const div = document.createElement('div');
+                        div.className = 'bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700">1. 근로계약기간 (숫자 입력)</label>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                ${numInput('계약시작_년', '2026', 'w-16')} <span>년</span>
+                                ${numInput('계약시작_월', '1', 'w-12')} <span>월</span>
+                                ${numInput('계약시작_일', '2', 'w-12')} <span>일부터</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                ${numInput('계약종료_년', '2026', 'w-16')} <span>년</span>
+                                ${numInput('계약종료_월', '12', 'w-12')} <span>월</span>
+                                ${numInput('계약종료_일', '31', 'w-12')} <span>일까지</span>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    if (key === '친권자_생년_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">친권자 생년월일 (숫자 입력)</label>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                ${numInput('친권자_생년_년', '1978', 'w-16')} <span>년</span>
+                                ${numInput('친권자_생년_월', '04', 'w-12')} <span>월</span>
+                                ${numInput('친권자_생년_일', '15', 'w-12')} <span>일</span>
+                            </div>`;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    if (key === '연소근로자_생년_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">연소근로자 생년월일 (숫자 입력)</label>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                ${numInput('연소근로자_생년_년', '2009', 'w-16')} <span>년</span>
+                                ${numInput('연소근로자_생년_월', '03', 'w-12')} <span>월</span>
+                                ${numInput('연소근로자_생년_일', '10', 'w-12')} <span>일</span>
                             </div>`;
                         container.appendChild(div);
                         return;
@@ -757,9 +956,9 @@
                         div.className = 'space-y-1.5';
                         div.innerHTML = `
                             <label class="block text-xs font-semibold text-slate-700">임금 지급방법</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" onclick="window.setToggleField('지급방법', '직접지급', true)" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition ${isCash ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${isCash ? '✔ ' : ''}근로자 직접(현금) 지급</button>
-                                <button type="button" onclick="window.setToggleField('지급방법', '계좌입금', true)" class="py-1.5 px-2 rounded-lg text-xs font-semibold border transition ${!isCash ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${!isCash ? '✔ ' : ''}근로자 명의 계좌 입금</button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.setToggleField('지급방법', '계좌입금', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${!isCash ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${!isCash ? '✔ ' : ''}근로자 명의 계좌입금</button>
+                                <button type="button" onclick="window.setToggleField('지급방법', '직접지급', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${isCash ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-300'}">${isCash ? '✔ ' : ''}직접(현금)지급</button>
                             </div>`;
                         container.appendChild(div);
                         return;
@@ -767,41 +966,64 @@
 
                     if (skipKeys.has(key)) return;
 
-                    const div = document.createElement('div');
-                    div.innerHTML = `<label class="block text-xs font-semibold text-slate-700 mb-1">${esc(key)}</label>`;
-                    const inp = document.createElement('input');
-                    inp.type = 'text';
-                    inp.value = formData[key] || '';
-                    inp.className = 'w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none';
-                    inp.oninput = (e) => {
+                    const wrapper = document.createElement('div');
+                    const label = document.createElement('label');
+                    label.className = 'block text-xs font-semibold text-slate-700 mb-1';
+                    label.innerText = key;
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = formData[key] || '';
+                    input.className = 'w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none';
+                    input.oninput = (e) => {
                         formData[key] = e.target.value;
                         renderPreview();
                     };
-                    div.appendChild(inp);
-                    container.appendChild(div);
+
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    container.appendChild(wrapper);
                 });
             }
 
-            window.updateField = function (key, val) {
-                formData[key] = val;
-                renderPreview();
-            };
+            window.switchSealTarget = function (target) {
+                activeSealTarget = target;
+                const btnA = document.getElementById('targetPartyABtn');
+                const btnB = document.getElementById('targetPartyBBtn');
+                if (target === 'partyA') {
+                    btnA.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition';
+                    btnB.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                } else {
+                    btnB.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition';
+                    btnA.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                }
 
-            window.setToggleField = function (key, val, rerenderInputs) {
-                formData[key] = val;
-                if (rerenderInputs) renderInputs();
-                renderPreview();
-            };
+                const labelPrefix = target === 'partyA' ? '[사업주/친권자]' : '[근로자/연소근로자]';
+                document.getElementById('sealTargetGuideText').innerText = `${labelPrefix} 서명을 아래 칸에 그려주세요.`;
+                document.getElementById('stampTargetGuideText').innerText = `${labelPrefix} 직경 18mm 공식 인감 크기 배치`;
 
-            window.resetFormInputs = function () {
-                formData = Object.assign({}, currentContract.fields);
-                renderInputs();
-                renderPreview();
-                showToast('입력 항목이 기본 예시로 초기화되었습니다.', 'info');
+                // 현재 대상의 서명 캔버스 및 도장 UI 복원
+                const st = sealStore[target];
+                if (sigCtx && sigCanvas) {
+                    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+                    if (st.signUrl) {
+                        const img = new Image();
+                        img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+                        img.src = st.signUrl;
+                    }
+                }
+                const clearStampBtn = document.getElementById('clearStampBtn');
+                if (st.stampUrl) {
+                    clearStampBtn.classList.remove('hidden');
+                } else {
+                    clearStampBtn.classList.add('hidden');
+                }
+                document.getElementById('stampImageInput').value = '';
+                window.switchSealMode(st.mode);
             };
 
             window.switchSealMode = function (mode) {
-                sealMode = mode;
+                sealStore[activeSealTarget].mode = mode;
                 const signBtn = document.getElementById('modeSignBtn');
                 const stampBtn = document.getElementById('modeStampBtn');
                 const signSec = document.getElementById('signPadSection');
@@ -820,17 +1042,21 @@
                 renderPreview();
             };
 
-            function getSealHtml() {
-                if (sealMode === 'sign' && signatureDataUrl) {
-                    return `<img src="${signatureDataUrl}" alt="서명" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:152px;height:40px;max-width:none;object-fit:contain;pointer-events:none;z-index:20;" />`;
+            function getSealHtmlForTarget(target) {
+                const st = sealStore[target];
+                if (!st) return '';
+                if (st.mode === 'sign' && st.signUrl) {
+                    return `<img src="${st.signUrl}" alt="서명" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:152px;height:40px;max-width:none;object-fit:contain;pointer-events:none;z-index:20;" />`;
                 }
-                if (sealMode === 'stamp' && stampDataUrl) {
-                    return `<img src="${stampDataUrl}" alt="도장" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;object-fit:contain;pointer-events:none;opacity:0.95;" />`;
+                if (st.mode === 'stamp' && st.stampUrl) {
+                    return `<img src="${st.stampUrl}" alt="도장" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;object-fit:contain;pointer-events:none;opacity:0.95;" />`;
                 }
                 return '';
             }
 
-            function renderFooterSignBlock(d, seal) {
+            function renderFooterSignBlock(d) {
+                const sealA = getSealHtmlForTarget('partyA');
+                const sealB = getSealHtmlForTarget('partyB');
                 return `
                     <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #d1d5db; font-size: 11px; line-height: 1.5;">
                         <div style="text-align: center; font-weight: 700; margin-bottom: 8px;"><span class="fill-val">${esc(d['체결_년'])}</span>년 <span class="fill-val">${esc(d['체결_월'])}</span>월 <span class="fill-val">${esc(d['체결_일'])}</span>일</div>
@@ -841,14 +1067,17 @@
                                 <div style="padding-left: 10px;">주 소 : <span class="fill-val">${esc(d['사업주 주소'])}</span></div>
                                 <div style="padding-left: 10px; display: flex; align-items: center; gap: 6px;">
                                     <span>대 표 자 : <span class="fill-val">${esc(d['사업주 대표자'])}</span></span>
-                                    <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 24px;">(서명)${seal}</span>
+                                    <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 24px;">(서명)${sealA}</span>
                                 </div>
                             </div>
                             <div>
                                 <div style="font-weight: 700; margin-bottom: 2px;">(근로자)</div>
                                 <div style="padding-left: 10px;">주 소 : <span class="fill-val">${esc(d['근로자 주소'])}</span></div>
                                 <div style="padding-left: 10px;">연 락 처 : <span class="fill-val">${esc(d['근로자 연락처'])}</span></div>
-                                <div style="padding-left: 10px;">성 명 : <span class="fill-val">${esc(d['근로자 성명'])}</span> (서명)</div>
+                                <div style="padding-left: 10px; display: flex; align-items: center; gap: 6px;">
+                                    <span>성 명 : <span class="fill-val">${esc(d['근로자 성명'])}</span></span>
+                                    <span style="position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 24px;">(서명)${sealB}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -859,9 +1088,11 @@
                 const sheet = document.getElementById('a4PreviewSheet');
                 if (!sheet) return;
                 const d = formData;
-                const seal = getSealHtml();
+                const sealA = getSealHtmlForTarget('partyA');
 
                 if (currentContract.id === 'guardian_consent') {
+                    const parentBirth = formatDotDate(d['친권자_생년_년'], d['친권자_생년_월'], d['친권자_생년_일']);
+                    const youthBirth = formatDotDate(d['연소근로자_생년_년'], d['연소근로자_생년_월'], d['연소근로자_생년_일']);
                     sheet.innerHTML = `
                         <div class="contract-title">${esc(currentContract.title)}</div>
                         <div class="contract-body" style="justify-content: flex-start; gap: 14px;">
@@ -869,7 +1100,7 @@
                                 <div style="font-weight:700; margin-bottom:4px;">○ 친권자(후견인) 인적사항</div>
                                 <table class="doc-table">
                                     <tbody>
-                                        <tr><th style="width:140px;">성 명</th><td>${esc(d['친권자 성명'])}</td><th style="width:120px;">생년월일</th><td>${esc(d['친권자 생년월일'])}</td></tr>
+                                        <tr><th style="width:140px;">성 명</th><td>${esc(d['친권자 성명'])}</td><th style="width:120px;">생년월일</th><td>${esc(parentBirth)}</td></tr>
                                         <tr><th>주 소</th><td colspan="3">${esc(d['친권자 주소'])}</td></tr>
                                         <tr><th>연락처</th><td>${esc(d['친권자 연락처'])}</td><th>연소근로자와의 관계</th><td>${esc(d['연소근로자와의 관계'])}</td></tr>
                                     </tbody>
@@ -879,7 +1110,7 @@
                                 <div style="font-weight:700; margin-bottom:4px;">○ 연소근로자 인적사항</div>
                                 <table class="doc-table">
                                     <tbody>
-                                        <tr><th style="width:140px;">성 명</th><td>${esc(d['연소근로자 성명'])} (만 ${esc(d['연소근로자 만 나이'])}세)</td><th style="width:120px;">생년월일</th><td>${esc(d['연소근로자 생년월일'])}</td></tr>
+                                        <tr><th style="width:140px;">성 명</th><td>${esc(d['연소근로자 성명'])} (만 ${esc(d['연소근로자 만 나이'])}세)</td><th style="width:120px;">생년월일</th><td>${esc(youthBirth)}</td></tr>
                                         <tr><th>주 소</th><td colspan="3">${esc(d['연소근로자 주소'])}</td></tr>
                                         <tr><th>연락처</th><td colspan="3">${esc(d['연소근로자 연락처'])}</td></tr>
                                     </tbody>
@@ -904,7 +1135,7 @@
                             <div style="font-weight:700;"><span class="fill-val">${esc(d['체결_년'])}</span>년 <span class="fill-val">${esc(d['체결_월'])}</span>월 <span class="fill-val">${esc(d['체결_일'])}</span>일</div>
                             <div style="display:inline-flex; align-items:center; gap:8px;">
                                 <span>친권자(후견인) : <span class="fill-val">${esc(d['친권자 성명'])}</span></span>
-                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:48px; height:24px;">(인)${seal}</span>
+                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:54px; height:26px;">(서명 또는 인)${sealA}</span>
                             </div>
                             <div style="font-size:11px; color:#4b5563; margin-top:6px;">첨부 : 가족관계증명서 1부</div>
                         </div>
@@ -952,7 +1183,7 @@
                             <div class="contract-clause">9. 근로계약, 취업규칙 등의 성실한 이행의무<div class="contract-sub">- 사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</div></div>
                             <div class="contract-clause">10. 그 밖의 사항<div class="contract-sub">- 이 계약에 정함이 없는 사항은 근로관계법령에 따름</div></div>
                         </div>
-                        ${renderFooterSignBlock(d, seal)}
+                        ${renderFooterSignBlock(d)}
                     `;
                     return;
                 }
@@ -960,7 +1191,7 @@
                 const isYouth = currentContract.id === 'youth';
                 const isDaily = currentContract.id === 'daily_construction';
                 const periodLine = (currentContract.id === 'fixed_term' || isDaily)
-                    ? `1. 근로계약기간 : <span class="fill-val">${esc(d['근로계약기간'])}</span>`
+                    ? `1. 근로계약기간 : <span class="fill-val">${esc(d['계약시작_년'])}</span>년 <span class="fill-val">${esc(d['계약시작_월'])}</span>월 <span class="fill-val">${esc(d['계약시작_일'])}</span>일부터 <span class="fill-val">${esc(d['계약종료_년'])}</span>년 <span class="fill-val">${esc(d['계약종료_월'])}</span>월 <span class="fill-val">${esc(d['계약종료_일'])}</span>일까지`
                     : `1. 근로개시일 : <span class="fill-val">${esc(d['개시_년'])}</span>년 <span class="fill-val">${esc(d['개시_월'])}</span>월 <span class="fill-val">${esc(d['개시_일'])}</span>일부터`;
 
                 const workTimeLine = `<span class="fill-val">${esc(d['근무_시작시'])}</span>시 <span class="fill-val">${esc(d['근무_시작분'])}</span>분 ~ <span class="fill-val">${esc(d['근무_종료시'])}</span>시 <span class="fill-val">${esc(d['근무_종료분'])}</span>분 (휴게 : <span class="fill-val">${esc(d['휴게_시작시'])}</span>시 <span class="fill-val">${esc(d['휴게_시작분'])}</span>분 ~ <span class="fill-val">${esc(d['휴게_종료시'])}</span>시 <span class="fill-val">${esc(d['휴게_종료분'])}</span>분) (1일 <span class="fill-val">${esc(d['1일_시간'])}</span>시간, 1주 <span class="fill-val">${esc(d['1주_시간'])}</span>시간)`;
@@ -1002,17 +1233,24 @@
                             <div class="contract-sub">- 임금지급일 : <span class="fill-val">${esc(d['임금지급일'])}</span> (휴일의 경우는 전날 지급)</div>
                             <div class="contract-sub">- 지급방법 : ${payLine}</div>
                         </div>
-                        <div class="contract-clause">7. 연차유급휴가<div class="contract-sub">- 연차유급휴가는 근로기준법에서 정하는 바에 따라 부여함</div></div>
+                        <div class="contract-clause">7. 연차유급휴가
+                            <div class="contract-sub">- 연차유급휴가는 근로기준법에서 정하는 바에 따라 부여함</div>
+                        </div>
                         ${extraYouthClause}
                         <div class="contract-clause">${8 + numOffset}. 사회보험 적용여부
-                            <div class="contract-sub">- 4대 사회보험(고용보험, 산재보험, 국민연금, 건강보험) 적용(가입)을 원칙으로 함</div>
-                            <div class="contract-ref">※(참고) 예외사항 및 사유 : <span class="fill-val">${esc(d['사회보험 예외사항'])}</span></div>
+                            <div class="contract-sub">- 4대 사회보험(고용·산재·국민·건강) 적용(가입)을 원칙으로 함 (<span class="fill-val">${esc(d['사회보험 예외사항'])}</span>)</div>
                         </div>
-                        <div class="contract-clause">${9 + numOffset}. 근로계약서 교부<div class="contract-sub">- 사업주는 근로계약을 체결함과 동시에 본 계약서를 사본하여 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 이행)</div></div>
-                        <div class="contract-clause">${10 + numOffset}. 근로계약, 취업규칙 등의 성실한 이행의무<div class="contract-sub">- 사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</div></div>
-                        <div class="contract-clause">${11 + numOffset}. 그 밖의 사항<div class="contract-sub">- ${isYouth ? '13세 이상 15세 미만인 자에 대해서는 고용노동부장관으로부터 취직인허증을 교부받아야 하며, ' : ''}이 계약에 정함이 없는 사항은 근로관계법령에 따름</div></div>
+                        <div class="contract-clause">${9 + numOffset}. 근로계약서 교부
+                            <div class="contract-sub">- 사업주는 근로계약을 체결함과 동시에 본 계약서를 사본하여 근로자의 교부 요구와 관계없이 근로자에게 교부함(근로기준법 제17조 이행)</div>
+                        </div>
+                        <div class="contract-clause">${10 + numOffset}. 근로계약, 취업규칙 등의 성실한 이행의무
+                            <div class="contract-sub">- 사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</div>
+                        </div>
+                        <div class="contract-clause">${11 + numOffset}. 그 밖의 사항
+                            <div class="contract-sub">- 이 계약에 정함이 없는 사항은 근로관계법령에 따름</div>
+                        </div>
                     </div>
-                    ${renderFooterSignBlock(d, seal)}
+                    ${renderFooterSignBlock(d)}
                 `;
             }
 
@@ -1034,7 +1272,12 @@
                 };
                 const start = (e) => { if (e.cancelable) e.preventDefault(); isDrawingSig = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
                 const move = (e) => { if (!isDrawingSig) return; if (e.cancelable) e.preventDefault(); const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
-                const end = () => { if (!isDrawingSig) return; isDrawingSig = false; signatureDataUrl = sigCanvas.toDataURL('image/png'); renderPreview(); };
+                const end = () => {
+                    if (!isDrawingSig) return;
+                    isDrawingSig = false;
+                    sealStore[activeSealTarget].signUrl = sigCanvas.toDataURL('image/png');
+                    renderPreview();
+                };
 
                 sigCanvas.addEventListener('mousedown', start);
                 sigCanvas.addEventListener('mousemove', move);
@@ -1047,7 +1290,7 @@
 
             window.clearSignaturePad = function () {
                 if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-                signatureDataUrl = '';
+                sealStore[activeSealTarget].signUrl = '';
                 renderPreview();
             };
 
@@ -1056,16 +1299,17 @@
                 if (!f) return;
                 const reader = new FileReader();
                 reader.onload = (ev) => {
-                    stampDataUrl = ev.target.result;
+                    sealStore[activeSealTarget].stampUrl = ev.target.result;
                     document.getElementById('clearStampBtn').classList.remove('hidden');
                     renderPreview();
-                    showToast('도장이 적용되었습니다.', 'success');
+                    const who = activeSealTarget === 'partyA' ? '사업주(친권자)' : '근로자';
+                    showToast(`${who} 도장이 18mm 공식 규격으로 적용되었습니다.`, 'success');
                 };
                 reader.readAsDataURL(f);
             };
 
             window.clearStampUpload = function () {
-                stampDataUrl = '';
+                sealStore[activeSealTarget].stampUrl = '';
                 document.getElementById('stampImageInput').value = '';
                 document.getElementById('clearStampBtn').classList.add('hidden');
                 renderPreview();
@@ -1100,6 +1344,12 @@
                 clone.style.transform = 'none';
                 clone.style.margin = '0';
                 clone.style.boxShadow = 'none';
+                clone.querySelectorAll('.doc-table th, .doc-table td').forEach(cell => {
+                    cell.style.verticalAlign = 'middle';
+                    cell.style.paddingTop = '5px';
+                    cell.style.paddingBottom = '5px';
+                    cell.style.lineHeight = '1.38';
+                });
                 host.appendChild(clone);
                 document.body.appendChild(host);
                 try {
@@ -1128,9 +1378,18 @@
     <!-- ===================================================================== -->
     <!-- [SCRIPT 2] Firebase v11.0.2 Modular SDK (실시간 방문자 및 계약서 이용 집계) -->
     <!-- ===================================================================== -->
+    <!-- [SCRIPT 2] Firebase v11.0.2 Modular SDK (실시간 방문자 통계 · 관리자 대시보드) -->
+    <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-        import { getFirestore, doc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import {
+            getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc,
+            onSnapshot, query, orderBy, increment, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import {
+            getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
+            onAuthStateChanged, signOut
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDNyvXpkLfDXV4E5fMwoWIgREEC-zCrkCE",
@@ -1142,11 +1401,22 @@
             measurementId: "G-947CVHRB4V"
         };
 
-        let db = null;
-        try {
-            const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
-        } catch (e) {}
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        let currentAdminUser = null;
+        let cachedRequests = [];
+
+        function escHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
 
         function getTodayKstDateKey() {
             const now = new Date();
@@ -1180,6 +1450,218 @@
                 const metaRef = doc(db, "visitor_meta", "templates");
                 await setDoc(metaRef, { [templateId]: increment(1), updatedAt: serverTimestamp() }, { merge: true });
             } catch (err) {}
+        };
+
+        window.resetVisitorStats = async function () {
+            if (!currentAdminUser) {
+                window.showToast('관리자 인증이 필요합니다.', 'error');
+                return;
+            }
+            try {
+                const snap = await getDocs(collection(db, "visitor_stats"));
+                const deletes = [];
+                snap.forEach(d => deletes.push(deleteDoc(doc(db, "visitor_stats", d.id))));
+                await Promise.all(deletes);
+
+                await deleteDoc(doc(db, "visitor_meta", "templates")).catch(() => {});
+
+                const todayKey = getTodayKstDateKey();
+                try {
+                    localStorage.removeItem('gakjong_uv_recorded_' + todayKey);
+                } catch (e) {}
+
+                window.showToast('방문자 통계가 0으로 초기화되었습니다.', 'success');
+                loadAdminVisitorStats();
+            } catch (err) {
+                console.error(err);
+                window.showToast('통계 초기화 권한을 확인해 주세요.', 'error');
+            }
+        };
+
+        async function loadAdminVisitorStats() {
+            const todayKey = getTodayKstDateKey();
+            let todayUv = 0, todayPv = 0, totalUv = 0, totalPv = 0;
+
+            try {
+                const snap = await getDocs(collection(db, "visitor_stats"));
+                snap.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const uv = Number(data.uniqueVisitors) || 0;
+                    const pv = Number(data.pageViews) || 0;
+                    totalUv += uv;
+                    totalPv += pv;
+                    if (docSnap.id === todayKey) {
+                        todayUv = uv;
+                        todayPv = pv;
+                    }
+                });
+
+                document.getElementById('statTodayUv').innerText = `${todayUv.toLocaleString()}명`;
+                document.getElementById('statTodayPv').innerText = `${todayPv.toLocaleString()}회`;
+                document.getElementById('statTotalUv').innerText = `${totalUv.toLocaleString()}명`;
+                document.getElementById('statTotalPv').innerText = `${totalPv.toLocaleString()}회`;
+
+                const metaSnap = await getDocs(collection(db, "visitor_meta"));
+                let tplSummary = '아직 집계된 서식 선택 기록이 없습니다.';
+                metaSnap.forEach(m => {
+                    if (m.id === 'templates') {
+                        const d = m.data();
+                        const labelMap = {
+                            indefinite: '근로계약서(정규)', fixed_term: '근로계약서(기간제)', youth: '근로계약서(연소)',
+                            guardian_consent: '친권자동의서', daily_construction: '근로계약서(건설일용)', part_time: '근로계약서(단시간)',
+                            appointment: '위촉증명서', employment: '재직증명서', dismissal: '해촉증명서',
+                            career: '경력증명서', legal_notice: '내용증명서', iou: '차용증', poa: '위임장'
+                        };
+                        const entries = Object.entries(d)
+                            .filter(([k]) => labelMap[k])
+                            .sort((a, b) => b[1] - a[1]);
+                        if (entries.length > 0) {
+                            tplSummary = '서식별 누적 조회/출력: ' + entries.map(([k, v]) => `${labelMap[k]}(${v}회)`).join(' · ');
+                        }
+                    }
+                });
+                document.getElementById('statPopularTemplates').innerText = tplSummary;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        const requestsCol = collection(db, "requests");
+        const requestsQuery = query(requestsCol, orderBy("createdAt", "desc"));
+
+        onSnapshot(requestsQuery, (snapshot) => {
+            cachedRequests = [];
+            snapshot.forEach(docSnap => {
+                cachedRequests.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            if (currentAdminUser) {
+                renderAdminRequestsManageList();
+            }
+        }, (err) => {
+            console.warn("Requests listener error:", err.message);
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            currentAdminUser = user;
+            const loginBtn = document.getElementById('adminLoginBtn');
+            const dashBtn = document.getElementById('adminDashboardBtn');
+            const logoutBtn = document.getElementById('adminLogoutBtn');
+
+            if (user) {
+                loginBtn.classList.add('hidden');
+                dashBtn.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                loginBtn.classList.remove('hidden');
+                dashBtn.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        });
+
+        window.openAdminLoginModal = () => document.getElementById('adminLoginModal').classList.remove('hidden');
+        window.closeAdminLoginModal = () => document.getElementById('adminLoginModal').classList.add('hidden');
+
+        window.handleAdminEmailLogin = async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmailInput').value.trim();
+            const pw = document.getElementById('adminPasswordInput').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, pw);
+                window.closeAdminLoginModal();
+                window.showToast('관리자 인증이 완료되었습니다.', 'success');
+                window.openAdminDashboard();
+            } catch (err) {
+                window.showToast('관리자 로그인 실패: 이메일 또는 비밀번호를 확인하세요.', 'error');
+            }
+        };
+
+        window.handleAdminGoogleLogin = async function () {
+            try {
+                await signInWithPopup(auth, googleProvider);
+                window.closeAdminLoginModal();
+                window.showToast('Google 관리자 계정으로 로그인되었습니다.', 'success');
+                window.openAdminDashboard();
+            } catch (err) {
+                window.showToast('Google 로그인에 실패했습니다.', 'error');
+            }
+        };
+
+        window.handleAdminLogout = async function () {
+            await signOut(auth);
+            window.closeAdminDashboard();
+            window.showToast('관리자 로그아웃되었습니다.', 'info');
+        };
+
+        window.openAdminDashboard = function () {
+            if (!currentAdminUser) return;
+            document.getElementById('adminDashboardModal').classList.remove('hidden');
+            loadAdminVisitorStats();
+            renderAdminRequestsManageList();
+        };
+
+        window.closeAdminDashboard = function () {
+            document.getElementById('adminDashboardModal').classList.add('hidden');
+        };
+
+        function renderAdminRequestsManageList() {
+            const container = document.getElementById('adminRequestsManageList');
+            if (!container) return;
+
+            if (cachedRequests.length === 0) {
+                container.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">등록된 요청 게시글이 없습니다.</div>';
+                return;
+            }
+
+            container.innerHTML = cachedRequests.map(req => `
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-bold text-slate-900">${escHtml(req.title)} <span class="text-slate-400 font-normal">(${escHtml(req.nickname || '익명')} · 👍${req.likes || 0})</span></div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="window.adminToggleRequestStatus('${req.id}', '${req.status === '제작완료' ? '검토중' : '제작완료'}')" class="px-2.5 py-1 rounded-md font-bold ${req.status === '제작완료' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950'}">
+                                상태: ${escHtml(req.status || '검토중')} (클릭전환)
+                            </button>
+                            <button type="button" onclick="window.adminDeleteRequest('${req.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-md font-bold">삭제</button>
+                        </div>
+                    </div>
+                    <p class="text-slate-600">${escHtml(req.content)}</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="replyInput_${req.id}" value="${escHtml(req.adminReply || '')}" placeholder="관리자 답변 입력..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                        <button type="button" onclick="window.adminSaveReply('${req.id}')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold">답변저장</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.adminToggleRequestStatus = async function (reqId, nextStatus) {
+            if (!currentAdminUser) return;
+            try {
+                await updateDoc(doc(db, "requests", reqId), { status: nextStatus });
+                window.showToast(`상태가 '${nextStatus}'(으)로 변경되었습니다.`, 'success');
+            } catch (err) {
+                window.showToast('상태 변경 권한이 없습니다.', 'error');
+            }
+        };
+
+        window.adminSaveReply = async function (reqId) {
+            if (!currentAdminUser) return;
+            const input = document.getElementById('replyInput_' + reqId);
+            if (!input) return;
+            try {
+                await updateDoc(doc(db, "requests", reqId), { adminReply: input.value.trim() });
+                window.showToast('관리자 답변이 저장되었습니다.', 'success');
+            } catch (err) {
+                window.showToast('답변 저장 권한이 없습니다.', 'error');
+            }
+        };
+
+        window.adminDeleteRequest = async function (reqId) {
+            if (!currentAdminUser) return;
+            try {
+                await deleteDoc(doc(db, "requests", reqId));
+                window.showToast('게시글이 삭제되었습니다.', 'info');
+            } catch (err) {
+                window.showToast('삭제 권한이 없습니다.', 'error');
+            }
         };
 
         recordRealtimeSiteVisit();

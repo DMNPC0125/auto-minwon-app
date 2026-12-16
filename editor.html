@@ -158,15 +158,15 @@
         @media screen and (max-width: 768px) {
             .a4-page { transform: scale(0.62); margin-bottom: -426px; }
         }
-        @media screen and (max-width: 480px) {
-            .a4-page { transform: scale(0.44); margin-bottom: -628px; }
-        }
-
-        /* 순수 인쇄 전용 스타일 (@media print): 정확한 A4 1페이지 출력 보장 */
+        /* 순수 인쇄 전용 스타일 (@media print): 정확한 A4 1페이지 출력 및 배경색 유지 보장 */
         @media print {
             @page {
                 size: A4 portrait;
                 margin: 0;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             html, body {
                 width: 210mm !important;
@@ -1394,10 +1394,10 @@
                             <div class="doc-title">${esc(currentTemplate.title)}</div>
                             <table class="doc-table" style="font-size:12.5px;">
                                 <colgroup>
-                                    <col style="width: 78px;">
-                                    <col style="width: 86px;">
-                                    <col style="width: 175px;">
-                                    <col style="width: 86px;">
+                                    <col style="width: 72px;">
+                                    <col style="width: 68px;">
+                                    <col style="width: 145px;">
+                                    <col style="width: 68px;">
                                     <col style="width: auto;">
                                 </colgroup>
                                 <tbody>
@@ -1672,17 +1672,12 @@
                 clone.style.padding = '20mm 18mm 24mm 18mm';
                 clone.style.boxSizing = 'border-box';
 
-                const isTableType = ['appointment', 'employment', 'dismissal', 'career', 'iou'].includes(currentTemplate.id);
                 clone.querySelectorAll('.doc-table th, .doc-table td').forEach(cell => {
-                    cell.style.verticalAlign = 'middle';
-                    if (isTableType) {
-                        cell.style.paddingTop = '4px';
-                        cell.style.paddingBottom = '11px';
-                        cell.style.lineHeight = '1.38';
-                    } else {
-                        cell.style.paddingTop = '6px';
-                        cell.style.paddingBottom = '10px';
-                        cell.style.lineHeight = '1.42';
+                    if (cell.style.verticalAlign !== 'top') {
+                        cell.style.verticalAlign = 'middle';
+                        cell.style.paddingTop = '7px';
+                        cell.style.paddingBottom = '7px';
+                        cell.style.lineHeight = '1.45';
                     }
                 });
 
