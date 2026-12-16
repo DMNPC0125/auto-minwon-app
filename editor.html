@@ -46,12 +46,13 @@
         }
 
         /* A4 정배율 1:1 용지 (210mm x 297mm = 794px x 1123px) */
+        /* 상단 여백(20mm)과 제목~본문 간격(20mm)을 동일하게 맞춤, 하단 여백 24mm로 서명란 상향 */
         .a4-page {
             width: 794px;
             height: 1123px;
             min-height: 1123px;
             max-height: 1123px;
-            padding: 18mm 18mm 16mm 18mm;
+            padding: 20mm 18mm 24mm 18mm;
             margin: 0 auto;
             background-color: #ffffff;
             color: #111827;
@@ -66,27 +67,32 @@
             position: relative;
         }
 
+        /* 서식 제목: 하단 긴 밑줄 제거, 상단 여백(20mm)과 동일한 하단 간격(20mm) 부여 */
         .doc-title {
-            font-size: 26px;
+            font-size: 27px;
             font-weight: 700;
-            letter-spacing: 0.32em;
+            letter-spacing: 0.35em;
+            text-indent: 0.35em;
             text-align: center;
-            border-bottom: 2px solid #111827;
-            padding-bottom: 12px;
-            margin-bottom: 16px;
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-top: 0;
+            margin-bottom: 20mm;
+            line-height: 1.25;
         }
 
         .doc-table {
             width: 100%;
             border-collapse: collapse;
             border: 1.5px solid #111827;
-            font-size: 13.5px;
+            font-size: 13px;
+            table-layout: fixed;
         }
 
         .doc-table th,
         .doc-table td {
             border: 1px solid #4b5563;
-            padding: 8px 10px;
+            padding: 7px 10px;
             vertical-align: middle;
             line-height: 1.48;
             word-break: keep-all;
@@ -97,17 +103,31 @@
             background-color: #f8fafc;
             font-weight: 700;
             text-align: center;
-            width: 145px;
             color: #111827;
         }
 
+        /* 내용증명서 본문 영역 (테두리 유지) */
         .doc-body-area {
-            font-size: 13.5px;
+            font-size: 13px;
             line-height: 1.72;
             padding: 12px 14px;
             border: 1px solid #4b5563;
             flex: 1;
             margin: 12px 0;
+            white-space: pre-wrap;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            overflow: hidden;
+        }
+
+        /* 위임장 위임사항 본문 영역 (테두리 없음) */
+        .doc-body-borderless {
+            font-size: 13.5px;
+            line-height: 1.8;
+            padding: 14px 6px;
+            border: none;
+            flex: 1;
+            margin: 14px 0;
             white-space: pre-wrap;
             word-break: keep-all;
             overflow-wrap: break-word;
@@ -187,7 +207,7 @@
                 height: 297mm !important;
                 min-height: 297mm !important;
                 max-height: 297mm !important;
-                padding: 18mm 18mm 16mm 18mm !important;
+                padding: 20mm 18mm 24mm 18mm !important;
                 margin: 0 !important;
                 box-shadow: none !important;
                 transform: none !important;
@@ -281,7 +301,7 @@
             </div>
 
             <!-- 동적 서식 입력 필드 -->
-            <div id="dynamicFieldsContainer" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
+            <div id="dynamicFieldsContainer" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
 
             <!-- 서명 및 직인 날인 (전자 자필 싸인 vs 18mm 도장 업로드 선택형) -->
             <div class="border-t border-slate-100 pt-4 space-y-3">
@@ -326,7 +346,7 @@
                 </div>
             </div>
 
-            <!-- 양식별 심층 실무 가이드 & 법적 체크리스트 백서 (애드센스 고품질 독창적 콘텐츠) -->
+            <!-- 양식별 심층 실무 가이드 & 법적 체크리스트 백서 -->
             <article id="templateGuideBox" class="no-print w-full mt-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5"></article>
         </section>
     </main>
@@ -546,7 +566,7 @@
         </div>
     </div>
 
-    <!-- 하단 글로벌 푸터 (실무 백서 시리즈 + 서비스 소개 + 약관 + 개인정보처리방침) -->
+    <!-- 하단 글로벌 푸터 -->
     <footer class="no-print bg-white border-t border-slate-200 mt-10">
         <div class="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <div class="flex flex-wrap items-center gap-3 sm:gap-4 font-semibold text-slate-700">
@@ -596,10 +616,87 @@
                 }, 3000);
             };
 
-            function getTodayKoreanDate() {
+            function getTodayParts() {
                 const d = new Date();
-                return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+                return {
+                    y: String(d.getFullYear()),
+                    m: String(d.getMonth() + 1).padStart(2, '0'),
+                    d: String(d.getDate()).padStart(2, '0')
+                };
             }
+
+            // 숫자 연/월/일 -> "YYYY. MM. DD." 포맷 변환
+            function formatDotDate(y, m, d) {
+                const yy = String(y || '').trim();
+                const mm = String(m || '').trim().padStart(2, '0');
+                const dd = String(d || '').trim().padStart(2, '0');
+                if (!yy) return '';
+                return `${yy}. ${mm}. ${dd}.`;
+            }
+
+            // 숫자 연/월/일 -> "YYYY년 MM월 DD일" 포맷 변환
+            function formatKorDate(y, m, d) {
+                const yy = String(y || '').trim();
+                const mm = String(m || '').trim();
+                const dd = String(d || '').trim();
+                if (!yy) return '';
+                return `${yy}년 ${mm}월 ${dd}일`;
+            }
+
+            // 경력증명서 시작일~종료일 기준 몇 년 몇 개월 자동 계산
+            function calcCareerDurationText(sy, sm, sd, ey, em, ed) {
+                const y1 = parseInt(sy, 10), m1 = parseInt(sm, 10), d1 = parseInt(sd, 10);
+                const y2 = parseInt(ey, 10), m2 = parseInt(em, 10), d2 = parseInt(ed, 10);
+                if (!y1 || !m1 || !d1 || !y2 || !m2 || !d2) return '';
+                const start = new Date(y1, m1 - 1, d1);
+                const end = new Date(y2, m2 - 1, d2);
+                if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) return '';
+
+                let totalMonths = (y2 - y1) * 12 + (m2 - m1);
+                // 말일 포함(예: 4월 1일 ~ 9월 30일) 또는 일자가 크거나 같으면 1개월 인정
+                const lastDayOfEndMonth = new Date(y2, m2, 0).getDate();
+                if (d2 >= d1 || (d1 === 1 && d2 === lastDayOfEndMonth)) {
+                    totalMonths += 1;
+                }
+                if (totalMonths < 0) totalMonths = 0;
+                const yrs = Math.floor(totalMonths / 12);
+                const mos = totalMonths % 12;
+                if (yrs > 0 && mos > 0) return `(${yrs}년 ${mos}개월)`;
+                if (yrs > 0) return `(${yrs}년)`;
+                return `(${mos}개월)`;
+            }
+
+            // 아라비아 숫자 -> 한글 금액 변환 (예: 10000000 -> "일천만")
+            function numberToKoreanCurrency(numVal) {
+                const n = parseInt(String(numVal || '').replace(/[^0-9]/g, ''), 10);
+                if (!n || isNaN(n) || n <= 0) return '';
+                const hanA = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+                const danA = ['', '십', '백', '천'];
+                const unitA = ['', '만', '억', '조', '경'];
+
+                const str = String(n);
+                let result = '';
+                let unitIdx = 0;
+                for (let i = str.length; i > 0; i -= 4) {
+                    const start = Math.max(0, i - 4);
+                    const chunk = str.slice(start, i);
+                    let chunkStr = '';
+                    for (let j = 0; j < chunk.length; j++) {
+                        const digit = parseInt(chunk[j], 10);
+                        if (digit !== 0) {
+                            const pos = chunk.length - 1 - j;
+                            chunkStr += hanA[digit] + danA[pos];
+                        }
+                    }
+                    if (chunkStr !== '') {
+                        result = chunkStr + unitA[unitIdx] + result;
+                    }
+                    unitIdx++;
+                }
+                return result;
+            }
+
+            const TODAY = getTodayParts();
 
             const TEMPLATES = {
                 hr: [
@@ -609,13 +706,14 @@
                         title: '위 촉 증 명 서',
                         fields: {
                             '성명': '홍 길 동',
-                            '생년월일': '1988. 05. 15.',
+                            '생년_년': '1988', '생년_월': '05', '생년_일': '15',
                             '주소': '서울특별시 강남구 테헤란로 123',
                             '소속 및 직위': '자문위원회 / 전문 자문위원',
-                            '위촉기간': '2026년 01월 01일 ~ 2026년 12월 31일',
+                            '위촉시작_년': '2026', '위촉시작_월': '01', '위촉시작_일': '01',
+                            '위촉종료_년': '2026', '위촉종료_월': '12', '위촉종료_일': '31',
                             '위촉내용': '당 기관의 사업 기획 및 경영·법률 자문 업무 수행을 위하여 위와 같이 위촉하였음을 증명합니다.',
                             '발급용도': '기관 및 대외 제출용',
-                            '발급일자': getTodayKoreanDate(),
+                            '발급_년': TODAY.y, '발급_월': TODAY.m, '발급_일': TODAY.d,
                             '발급기관명': '주식회사 한국상사',
                             '기관주소': '서울특별시 중구 세종대로 110',
                             '대표자명': '대표이사 김 대 표'
@@ -623,9 +721,9 @@
                         guideTitle: '위촉증명서 작성 요령 및 실무 활용 백서',
                         guideUrl: 'guide-employment.html',
                         guideHtml: `
-                            <p><strong>1. 위촉증명서란?</strong> 기업, 공공기관, 학회, 협회 등이 외부 전문가·강사·자문위원·프리랜서에게 특정 직책이나 역할을 공식적으로 부여했음을 증명하는 문서입니다. 고용관계에 기반한 재직증명서와 달리 위임·자문 계약 관계 증빙에 주로 활용됩니다.</p>
-                            <p><strong>2. 필수 기재 사항:</strong> 위촉받는 사람의 인적사항(성명·생년월일)과 함께 <strong>위촉기간(시작일~종료일)</strong>, 구체적인 위촉 직위 및 수행 직무를 명확히 기재해야 대외 기관 제출 시 효력을 인정받습니다.</p>
-                            <p><strong>3. 직인 날인 기준:</strong> 발급기관의 법인인감 또는 사용인감을 대표자 성명 우측 '(인)' 위치에 선명하게 날인하여야 하며, 본 사이트에서는 직경 18mm 공식 규격에 맞춰 자동 배치됩니다.</p>
+                            <p><strong>1. 위촉증명서란?</strong> 기업, 공공기관, 학회, 협회 등이 외부 전문가·강사·자문위원·프리랜서에게 특정 직책이나 역할을 공식적으로 부여했음을 증명하는 문서입니다.</p>
+                            <p><strong>2. 필수 기재 사항:</strong> 위촉받는 사람의 인적사항과 함께 <strong>위촉기간(시작일~종료일)</strong>, 구체적인 위촉 직위 및 수행 직무를 명확히 기재해야 대외 기관 제출 시 효력을 인정받습니다.</p>
+                            <p><strong>3. 직인 날인 기준:</strong> 발급기관의 법인인감 또는 사용인감을 대표자 성명 우측 '(직인)' 위치에 선명하게 날인하여야 하며, 본 사이트에서는 직경 18mm 공식 규격에 맞춰 자동 배치됩니다.</p>
                         `
                     },
                     {
@@ -634,15 +732,14 @@
                         title: '재 직 증 명 서',
                         fields: {
                             '성명': '김 민 수',
-                            '생년월일': '1991. 09. 22.',
+                            '생년_년': '1991', '생년_월': '09', '생년_일': '22',
                             '주소': '경기도 성남시 분당구 판교역로 235',
                             '소속부서': '전략기획본부 기획팀',
                             '직위': '과장',
-                            '입사일자': '2021년 03월 02일',
-                            '재직기간': '2021년 03월 02일 ~ 현재 재직 중',
+                            '입사_년': '2021', '입사_월': '03', '입사_일': '02',
                             '담당업무': '신규 사업 기획 및 경영 실적 분석 업무',
                             '발급용도': '금융기관 대출 심사 제출용',
-                            '발급일자': getTodayKoreanDate(),
+                            '발급_년': TODAY.y, '발급_월': TODAY.m, '발급_일': TODAY.d,
                             '회사명': '주식회사 한국상사',
                             '사업자등록번호': '120-81-12345',
                             '회사주소': '서울특별시 강남구 테헤란로 123',
@@ -651,8 +748,8 @@
                         guideTitle: '재직증명서 발급 기준 및 은행·관공서 제출 체크리스트',
                         guideUrl: 'guide-employment.html',
                         guideHtml: `
-                            <p><strong>1. 근로기준법상 발급 의무:</strong> 근로기준법 제39조(사용증명서)에 따라 사용자는 근로자가 퇴직한 후라도 사용 기간, 업무 종류, 지위와 임금, 그 밖에 필요한 사항에 관한 증명서를 청구하면 사실대로 적은 증명서를 즉시 내주어야 합니다.</p>
-                            <p><strong>2. 금융기관 제출 시 유의점:</strong> 시중 은행 전세자금대출·신용대출 심사에서는 발급일로부터 <strong>1개월 이내</strong>의 재직증명서를 요구하며, 회사명·사업자등록번호·회사 주소·대표자 직인이 누락될 경우 보완 요청을 받을 수 있습니다.</p>
+                            <p><strong>1. 근로기준법상 발급 의무:</strong> 근로기준법 제39조(사용증명서)에 따라 사용자는 근로자가 증명서를 청구하면 사실대로 적은 증명서를 즉시 내주어야 합니다.</p>
+                            <p><strong>2. 재직기간 자동 표기:</strong> 입사일자(년·월·일)만 입력하시면 문서 본문에 <strong>'입사일 ~ 현재 재직 중'</strong>으로 자동 표기되어 별도 종료일을 적을 필요가 없습니다.</p>
                         `
                     },
                     {
@@ -661,14 +758,15 @@
                         title: '해 촉 증 명 서',
                         fields: {
                             '성명': '이 지 은',
-                            '생년월일': '1993. 11. 04.',
+                            '생년_년': '1993', '생년_월': '11', '생년_일': '04',
                             '주소': '서울특별시 마포구 양화로 160',
                             '소속/직책': '프리랜서 외부 강사 (사업소득자)',
-                            '위촉(계약)기간': '2025년 01월 01일 ~ 2025년 12월 31일',
-                            '해촉일자': '2025년 12월 31일',
+                            '위촉시작_년': '2025', '위촉시작_월': '01', '위촉시작_일': '01',
+                            '위촉종료_년': '2025', '위촉종료_월': '12', '위촉종료_일': '31',
+                            '해촉_년': '2025', '해촉_월': '12', '해촉_일': '31',
                             '해촉사유': '위촉 계약 기간 만료에 따른 계약 종료 (현재 소득 발생 없음)',
                             '발급용도': '국민건강보험공단 지역가입자 보험료 조정 신청용',
-                            '발급일자': getTodayKoreanDate(),
+                            '발급_년': TODAY.y, '발급_월': TODAY.m, '발급_일': TODAY.d,
                             '발급기관명': '주식회사 한국교육원',
                             '사업자등록번호': '105-86-54321',
                             '기관주소': '서울특별시 서초구 서초대로 300',
@@ -677,8 +775,8 @@
                         guideTitle: '해촉증명서 작성법 및 국민건강보험공단 보험료 조정 안내',
                         guideUrl: 'guide-employment.html',
                         guideHtml: `
-                            <p><strong>1. 해촉증명서의 핵심 용도:</strong> 프리랜서(3.3% 사업소득자), 보험설계사, 학원 강사, 방문판매원 등이 기존 위촉 계약을 종료했음에도 종합소득세 신고 반영 전까지 건강보험료가 과다 부과되는 경우, <strong>국민건강보험공단에 소득 활동 중단을 증빙</strong>하기 위해 제출하는 필수 서류입니다.</p>
-                            <p><strong>2. 공단 반려 방지 필수 항목:</strong> 공단 심사 기준상 ① 해촉 대상자의 성명·생년월일, ② 정확한 <strong>해촉일자</strong>, ③ 발급기관의 상호·사업자등록번호·직인 날인이 반드시 포함되어야 합니다.</p>
+                            <p><strong>1. 해촉증명서의 핵심 용도:</strong> 프리랜서(3.3% 사업소득자)가 기존 위촉 계약을 종료했음에도 건강보험료가 과다 부과되는 경우, <strong>국민건강보험공단에 소득 활동 중단을 증빙</strong>하기 위해 제출하는 필수 서류입니다.</p>
+                            <p><strong>2. 공단 반려 방지 필수 항목:</strong> 해촉 대상자의 성명·생년월일, 정확한 <strong>해촉일자</strong>, 발급기관의 상호·사업자등록번호·직인 날인이 반드시 포함되어야 합니다.</p>
                         `
                     },
                     {
@@ -687,25 +785,26 @@
                         title: '경 력 증 명 서',
                         fields: {
                             '성명': '박 현 우',
-                            '생년월일': '1987. 02. 18.',
+                            '생년_년': '1987', '생년_월': '02', '생년_일': '18',
                             '주소': '인천광역시 연수구 송도과학로 32',
                             '최종소속': 'IT개발본부 백엔드개발팀',
                             '최종직위': '차장',
-                            '재직기간': '2019년 04월 01일 ~ 2025년 12월 31일 (6년 9개월)',
+                            '근무시작_년': '2020', '근무시작_월': '04', '근무시작_일': '01',
+                            '근무종료_년': '2026', '근무종료_월': '09', '근무종료_일': '30',
                             '주요경력 및 담당업무': '클라우드 기반 B2B 플랫폼 서버 아키텍처 설계, API 개발 및 데이터베이스 운영 총괄',
                             '퇴직사유': '개인 사유에 의한 의원면직',
                             '발급용도': '이직 기업 경력 증빙 및 자격심사 제출용',
-                            '발급일자': getTodayKoreanDate(),
+                            '발급_년': TODAY.y, '발급_월': TODAY.m, '발급_일': TODAY.d,
                             '회사명': '주식회사 테크코리아',
                             '사업자등록번호': '214-88-98765',
                             '회사주소': '서울특별시 강남구 역삼로 180',
                             '대표자명': '대표이사 최 기 술'
                         },
-                        guideTitle: '경력증명서 작성 기준 및 퇴직사유 기재 유의사항',
+                        guideTitle: '경력증명서 작성 기준 및 근속기간 자동 산정 안내',
                         guideUrl: 'guide-employment.html',
                         guideHtml: `
-                            <p><strong>1. 경력증명서 청구 기한:</strong> 근로기준법 시행령 제19조에 따라 사용증명서(경력증명서)를 청구할 수 있는 자는 계속하여 30일 이상 근무한 근로자로 하며, 청구할 수 있는 기한은 <strong>퇴직 후 3년 이내</strong>입니다.</p>
-                            <p><strong>2. 근로자 요구 사항만 기재 원칙:</strong> 근로기준법 제39조 제2항에 따라 증명서에는 근로자가 요구한 사항만을 적어야 하므로, 근로자가 원하지 않는 불리한 퇴직 사유나 징계 이력을 사용자가 임의로 기재해서는 안 됩니다.</p>
+                            <p><strong>1. 근속기간 자동 계산:</strong> 근무 시작일과 종료일을 숫자로 입력하시면 A4 증명서 본문에 <strong>총 재직 개월 수(예: 6년 6개월)</strong>가 자동으로 계산되어 함께 표기됩니다.</p>
+                            <p><strong>2. 근로자 요구 사항만 기재 원칙:</strong> 근로기준법 제39조 제2항에 따라 증명서에는 근로자가 요구한 사항만을 적어야 합니다.</p>
                         `
                     }
                 ],
@@ -722,14 +821,13 @@
                             '발신인 연락처': '010-1234-5678',
                             '제목': '임대차계약 만료에 따른 임대차보증금 반환 이행 최고장',
                             '본문내용': '1. 귀하의 무궁한 발전을 기원합니다.\n\n2. 발신인은 2024년 3월 1일 귀하 소유의 서울특별시 강동구 천호대로 1000, 203호에 관하여 임대차보증금 금 이억원정(₩200,000,000), 계약기간 2024년 3월 1일부터 2026년 2월 28일까지로 하는 주택임대차계약을 체결하고 보증금 전액을 지급하였습니다.\n\n3. 발신인은 계약 만료 3개월 전인 2025년 11월 20일 귀하에게 본 임대차계약을 갱신할 의사가 없음을 명확히 통지하였고 귀하 또한 이를 수령하였습니다.\n\n4. 따라서 본 서신 도달일로부터 7일 이내에 발신인 명의 계좌로 임대차보증금 전액을 반환하여 주시기 바라며, 기한 내 미반환 시 임차권등기명령 신청 및 보증금반환청구소송 등 법적 절차를 진행할 예정임을 엄중히 통지합니다.',
-                            '작성일자': getTodayKoreanDate()
+                            '작성_년': TODAY.y, '작성_월': TODAY.m, '작성_일': TODAY.d
                         },
                         guideTitle: '내용증명서 작성 요령 및 우체국 발송 3부 원칙 백서',
                         guideUrl: 'guide-legal-notice.html',
                         guideHtml: `
-                            <p><strong>1. 내용증명의 법적 효력:</strong> 내용증명은 우체국이라는 공적 기관이 '언제, 누구에게, 어떤 내용의 문서를 발송했는지'를 증명해 주는 제도입니다. 계약 해지 통보, 전세보증금 반환 독촉, 채무 이행 최고(소멸시효 중단) 등의 결정적 증거자료로 활용됩니다.</p>
-                            <p><strong>2. 우체국 접수 시 반드시 3부 출력:</strong> 작성 완료 후 동일한 문서를 <strong>총 3부 출력(또는 PDF 저장 후 3부 인쇄)</strong>하여 우체국 창구에 제출해야 합니다. 우체국 직인이 찍힌 후 1부는 수신인 발송, 1부는 우체국 3년 보관, 1부는 발신인 본인이 교부받습니다.</p>
-                            <p><strong>3. 봉투 기재 일치:</strong> 우편 봉투에 적는 발신인·수신인의 성명과 주소는 내용증명서 본문 상단에 기재한 성명·주소와 글자 하나 틀리지 않고 정확히 일치해야 접수됩니다.</p>
+                            <p><strong>1. 우체국 접수 시 반드시 3부 출력:</strong> 작성 완료 후 동일한 문서를 <strong>총 3부 출력</strong>하여 우체국 창구에 제출해야 합니다. 1부는 수신인 발송, 1부는 우체국 3년 보관, 1부는 발신인 본인이 교부받습니다.</p>
+                            <p><strong>2. 봉투 기재 일치:</strong> 우편 봉투에 적는 발신인·수신인의 성명과 주소는 내용증명서 본문 상단에 기재한 성명·주소와 글자 하나 틀리지 않고 정확히 일치해야 접수됩니다.</p>
                         `
                     },
                     {
@@ -737,25 +835,26 @@
                         name: '차용증',
                         title: '차 용 증',
                         fields: {
-                            '차용금액(한글/숫자)': '금 일천만원정 (₩10,000,000)',
-                            '이자약정': '연 5.0% (매월 25일 채권자 계좌로 지급)',
-                            '변제기일': '2026년 12월 31일',
+                            '차용금액_숫자': '10000000',
+                            '이자율': '5.0',
+                            '이자지급일': '25',
+                            '변제_년': '2026', '변제_월': '12', '변제_일': '31',
                             '변제방법': '국민은행 123-45-678901 (예금주: 박채권) 계좌로 일시 상환',
                             '특약사항': '1. 채무자가 이자 지급을 2회 이상 연체할 경우 기한의 이익을 상실하며 채권자는 즉시 원리금 전액의 변제를 청구할 수 있다.\n2. 채무불이행 시 연 12%의 지연손해금을 가산한다.',
-                            '작성일자': getTodayKoreanDate(),
+                            '작성_년': TODAY.y, '작성_월': TODAY.m, '작성_일': TODAY.d,
                             '채무자 성명': '최 채 무',
-                            '채무자 생년월일': '1985. 07. 12.',
-                            '채무자 주소': '경기도 수원시 영통구 광교중앙로 150',
+                            '채무자_생년_년': '1985', '채무자_생년_월': '07', '채무자_생년_일': '12',
                             '채무자 연락처': '010-9876-5432',
+                            '채무자 주소': '경기도 수원시 영통구 광교중앙로 150',
                             '채권자 성명': '박 채 권',
+                            '채권자 연락처': '010-1111-2222',
                             '채권자 주소': '서울특별시 영등포구 여의대로 108'
                         },
                         guideTitle: '법적 효력을 갖추는 차용증 작성법 및 이자제한법 체크리스트',
                         guideUrl: 'guide-iou-poa.html',
                         guideHtml: `
-                            <p><strong>1. 금액 위·변조 방지 원칙:</strong> 차용 금액은 반드시 한글과 아라비아 숫자를 함께 병기(예: 금 일천만원정 ₩10,000,000)하여 추후 숫자 앞뒤에 0을 추가하는 등의 위변조 분쟁을 원천 차단해야 합니다.</p>
-                            <p><strong>2. 법정 최고이자율 준수:</strong> 현행 이자제한법상 개인 간 금전대차의 최고이자율은 <strong>연 20%</strong>입니다. 연 20%를 초과하는 이자 약정은 초과 부분이 무효가 되므로 법정 한도 내에서 약정해야 합니다.</p>
-                            <p><strong>3. 계좌이체 내역 보관:</strong> 차용증 작성과 함께 대여금을 현금이 아닌 채무자 본인 명의 은행 계좌로 이체하고 이체확인증을 보관하면 추후 소송 시 금전 교부 사실이 100% 입증됩니다.</p>
+                            <p><strong>1. 한글·숫자 금액 자동 병기:</strong> 차용 금액을 숫자로 입력하시면 위·변조 방지를 위해 한글 금액(예: 금 일천만원정 ₩10,000,000)이 자동으로 변환되어 문서에 표기됩니다.</p>
+                            <p><strong>2. 법정 최고이자율 준수:</strong> 현행 이자제한법상 개인 간 금전대차의 최고이자율은 <strong>연 20%</strong>입니다. 무이자 약정인 경우 이자율란에 0을 입력하시면 '무이자'로 표기됩니다.</p>
                         `
                     },
                     {
@@ -763,23 +862,23 @@
                         name: '위임장',
                         title: '위 임 장',
                         fields: {
-                            '수임인(대리인) 성명': '정 대 리',
-                            '수임인 생년월일': '1990. 04. 25.',
-                            '수임인 주소': '서울특별시 관악구 관악로 1',
-                            '수임인 연락처': '010-5555-7777',
-                            '위임인과의 관계': '배우자',
-                            '위임사항': '위 위임인은 상기 수임인에게 아래 사항에 관한 일체의 권한을 위임합니다.\n\n1. 대상 물건(업무): 서울특별시 강남구 삼성로 500 임대차계약 체결 및 보증금 영수 권한 일체\n2. 관공서 관련 민원 서류 신청 및 수령에 관한 사항',
-                            '작성일자': getTodayKoreanDate(),
-                            '위임인(본인) 성명': '한 본 인',
-                            '위임인 생년월일': '1989. 08. 10.',
+                            '위임인 성명': '한 본 인',
+                            '위임인_생년_년': '1989', '위임인_생년_월': '08', '위임인_생년_일': '10',
+                            '위임인 연락처': '010-2222-3333',
                             '위임인 주소': '서울특별시 관악구 관악로 1',
-                            '위임인 연락처': '010-2222-3333'
+                            '수임인 성명': '정 대 리',
+                            '수임인_생년_년': '1990', '수임인_생년_월': '04', '수임인_생년_일': '25',
+                            '위임인과의 관계': '배우자',
+                            '수임인 연락처': '010-5555-7777',
+                            '수임인 주소': '서울특별시 관악구 관악로 1',
+                            '위임사항': '1. 대상 물건(업무) : 서울특별시 강남구 삼성로 500 임대차계약 체결 및 보증금 영수 권한 일체\n2. 관공서 관련 민원 서류 신청 및 수령에 관한 사항\n3. 위 각 호에 부수되는 일체의 행위 및 서류 작성·제출 권한',
+                            '작성_년': TODAY.y, '작성_월': TODAY.m, '작성_일': TODAY.d
                         },
                         guideTitle: '위임장 작성 필수 사항 및 인감증명서 첨부 기준 안내',
                         guideUrl: 'guide-iou-poa.html',
                         guideHtml: `
-                            <p><strong>1. 위임 범위의 구체적 특정:</strong> 위임장에는 '일체의 권한'이라고만 포괄적으로 적기보다 어떤 부동산의 계약인지, 어떤 관공서의 무슨 서류 발급인지 위임 대상과 범위를 구체적으로 특정해야 대리권 남용 분쟁을 예방할 수 있습니다.</p>
-                            <p><strong>2. 첨부 서류 확인:</strong> 일반 행정 민원 대리 시에는 위임인의 신분증 사본과 대리인 신분증을 지참하며, 부동산 매매·전세권 설정·금융권 중요 거래 위임장에는 위임인의 <strong>인감도장 날인 및 발급 3개월 이내 인감증명서(또는 본인서명사실확인서)</strong>를 반드시 첨부해야 합니다.</p>
+                            <p><strong>1. 위임 범위의 구체적 특정:</strong> 위임장에는 어떤 부동산의 계약인지, 어떤 관공서의 무슨 서류 발급인지 위임 대상과 범위를 구체적으로 특정해야 대리권 남용 분쟁을 예방할 수 있습니다.</p>
+                            <p><strong>2. 첨부 서류 확인:</strong> 부동산 매매·전세권 설정·금융권 중요 거래 위임장에는 위임인의 <strong>인감도장 날인 및 발급 3개월 이내 인감증명서(또는 본인서명사실확인서)</strong>를 반드시 첨부해야 합니다.</p>
                         `
                     }
                 ]
@@ -871,10 +970,185 @@
                 }
             }
 
+            // 좌측 숫자 연·월·일 입력 UI 헬퍼
+            function createYmdGroupHtml(labelText, yKey, mKey, dKey, extraBadgeHtml = '') {
+                const numBox = (k, ph, wCls) =>
+                    `<input type="number" min="1" value="${esc(formData[k] || '')}" placeholder="${ph}" oninput="window.updateDocField('${k}', this.value)" class="${wCls} border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center focus:ring-2 focus:ring-blue-500 focus:outline-none">`;
+                return `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">${esc(labelText)}</label>
+                            ${extraBadgeHtml}
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-700">
+                            ${numBox(yKey, '2026', 'w-20')}<span>년</span>
+                            ${numBox(mKey, '01', 'w-14')}<span>월</span>
+                            ${numBox(dKey, '01', 'w-14')}<span>일</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.updateDocField = function (key, val) {
+                formData[key] = val;
+                if (key === '차용금액_숫자') {
+                    const korEl = document.getElementById('iouKorPreviewBadge');
+                    if (korEl) {
+                        const kor = numberToKoreanCurrency(val);
+                        korEl.innerText = kor ? `금 ${kor}원정` : '금액을 숫자로 입력하세요';
+                    }
+                }
+                if (key.startsWith('근무시작_') || key.startsWith('근무종료_')) {
+                    const durEl = document.getElementById('careerDurPreviewBadge');
+                    if (durEl) {
+                        const dur = calcCareerDurationText(
+                            formData['근무시작_년'], formData['근무시작_월'], formData['근무시작_일'],
+                            formData['근무종료_년'], formData['근무종료_월'], formData['근무종료_일']
+                        );
+                        durEl.innerText = dur ? `자동계산: ${dur}` : '';
+                    }
+                }
+                renderA4Preview();
+            };
+
             function renderDynamicFields() {
                 const container = document.getElementById('dynamicFieldsContainer');
                 container.innerHTML = '';
+
+                // 이미 그룹 UI로 처리되는 하위 키들
+                const groupedKeys = new Set([
+                    '생년_년', '생년_월', '생년_일',
+                    '위촉시작_년', '위촉시작_월', '위촉시작_일',
+                    '위촉종료_년', '위촉종료_월', '위촉종료_일',
+                    '입사_년', '입사_월', '입사_일',
+                    '해촉_년', '해촉_월', '해촉_일',
+                    '근무시작_년', '근무시작_월', '근무시작_일',
+                    '근무종료_년', '근무종료_월', '근무종료_일',
+                    '발급_년', '발급_월', '발급_일',
+                    '작성_년', '작성_월', '작성_일',
+                    '변제_년', '변제_월', '변제_일',
+                    '채무자_생년_년', '채무자_생년_월', '채무자_생년_일',
+                    '수임인_생년_년', '수임인_생년_월', '수임인_생년_일',
+                    '위임인_생년_년', '위임인_생년_월', '위임인_생년_일',
+                    '차용금액_숫자', '이자율', '이자지급일'
+                ]);
+
                 Object.keys(formData).forEach(key => {
+                    if (key === '생년_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('생년월일 (숫자 입력)', '생년_년', '생년_월', '생년_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '위촉시작_년') {
+                        const div = document.createElement('div');
+                        div.className = 'bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
+                        div.innerHTML =
+                            createYmdGroupHtml('위촉 시작일 (숫자 입력)', '위촉시작_년', '위촉시작_월', '위촉시작_일') +
+                            createYmdGroupHtml('위촉 종료일 (숫자 입력)', '위촉종료_년', '위촉종료_월', '위촉종료_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '입사_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml(
+                            '입사일자 (숫자 입력)',
+                            '입사_년', '입사_월', '입사_일',
+                            '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">~ 현재 재직 중 자동표기</span>'
+                        );
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '해촉_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('해촉일자 (숫자 입력)', '해촉_년', '해촉_월', '해촉_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '근무시작_년') {
+                        const initDur = calcCareerDurationText(
+                            formData['근무시작_년'], formData['근무시작_월'], formData['근무시작_일'],
+                            formData['근무종료_년'], formData['근무종료_월'], formData['근무종료_일']
+                        );
+                        const div = document.createElement('div');
+                        div.className = 'bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2';
+                        div.innerHTML =
+                            createYmdGroupHtml(
+                                '근무 시작일 (숫자 입력)',
+                                '근무시작_년', '근무시작_월', '근무시작_일',
+                                `<span id="careerDurPreviewBadge" class="text-[11px] font-bold text-blue-700">${initDur ? '자동계산: ' + initDur : ''}</span>`
+                            ) +
+                            createYmdGroupHtml('근무 종료일 (숫자 입력)', '근무종료_년', '근무종료_월', '근무종료_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '발급_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('발급일자 (숫자 입력)', '발급_년', '발급_월', '발급_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '작성_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('작성일자 (숫자 입력)', '작성_년', '작성_월', '작성_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '변제_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('변제기일 (숫자 입력)', '변제_년', '변제_월', '변제_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '채무자_생년_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('채무자 생년월일 (숫자 입력)', '채무자_생년_년', '채무자_생년_월', '채무자_생년_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '수임인_생년_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('수임인 생년월일 (숫자 입력)', '수임인_생년_년', '수임인_생년_월', '수임인_생년_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '위임인_생년_년') {
+                        const div = document.createElement('div');
+                        div.innerHTML = createYmdGroupHtml('위임인 생년월일 (숫자 입력)', '위임인_생년_년', '위임인_생년_월', '위임인_생년_일');
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '차용금액_숫자') {
+                        const kor = numberToKoreanCurrency(formData['차용금액_숫자']);
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">차용금액 (숫자만 입력)</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" min="0" step="10000" value="${esc(formData['차용금액_숫자'] || '')}" placeholder="10000000" oninput="window.updateDocField('차용금액_숫자', this.value)" class="w-40 border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <span id="iouKorPreviewBadge" class="flex-1 bg-blue-50 border border-blue-200 text-blue-800 font-bold text-xs px-3 py-2 rounded-lg truncate">${kor ? '금 ' + kor + '원정' : '금액을 숫자로 입력하세요'}</span>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                        return;
+                    }
+                    if (key === '이자율') {
+                        const div = document.createElement('div');
+                        div.innerHTML = `
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">이자 약정 (이자율 % 및 매월 납부일 숫자 입력)</label>
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-700">
+                                <span>연</span>
+                                <input type="number" min="0" max="20" step="0.1" value="${esc(formData['이자율'] || '')}" placeholder="5.0" oninput="window.updateDocField('이자율', this.value)" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center font-bold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <span>% (매월</span>
+                                <input type="number" min="1" max="31" value="${esc(formData['이자지급일'] || '')}" placeholder="25" oninput="window.updateDocField('이자지급일', this.value)" class="w-14 border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-center font-bold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <span>일 지급)</span>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                        return;
+                    }
+
+                    if (groupedKeys.has(key)) return;
+
                     const wrapper = document.createElement('div');
                     const label = document.createElement('label');
                     label.className = 'block text-xs font-semibold text-slate-700 mb-1';
@@ -964,15 +1238,22 @@
                 const d = formData;
                 const sealHtml = getSealOverlayHtml();
 
+                // 1. 내용증명서: 제목 칸 폭을 70px / 76px로 슬림화하여 우측 내용 칸이 넓고 시원하게 보이도록 조정
                 if (currentTemplate.id === 'legal_notice') {
+                    const writeDateText = formatKorDate(d['작성_년'], d['작성_월'], d['작성_일']);
                     sheet.innerHTML = `
                         <div>
                             <div class="doc-title">${esc(currentTemplate.title)}</div>
                             <table class="doc-table">
+                                <colgroup>
+                                    <col style="width: 72px;">
+                                    <col style="width: 76px;">
+                                    <col style="width: auto;">
+                                </colgroup>
                                 <tbody>
                                     <tr>
-                                        <th rowspan="2" style="width:110px;">수 신 인</th>
-                                        <th style="width:90px;">성 명</th>
+                                        <th rowspan="2">수신인</th>
+                                        <th>성 명</th>
                                         <td>${esc(d['수신인 성명'])}</td>
                                     </tr>
                                     <tr>
@@ -980,7 +1261,7 @@
                                         <td>${esc(d['수신인 주소'])}</td>
                                     </tr>
                                     <tr>
-                                        <th rowspan="3">발 신 인</th>
+                                        <th rowspan="3">발신인</th>
                                         <th>성 명</th>
                                         <td>${esc(d['발신인 성명'])}</td>
                                     </tr>
@@ -1001,7 +1282,7 @@
                         </div>
                         <div class="doc-body-area">${esc(d['본문내용'])}</div>
                         <div class="doc-footer-area">
-                            <p style="font-size:14px; margin-bottom:14px;">${esc(d['작성일자'])}</p>
+                            <p style="font-size:14px; margin-bottom:14px;">${esc(writeDateText)}</p>
                             <div style="display:inline-flex; align-items:center; gap:10px; font-size:16px; font-weight:700;">
                                 <span>발신인 : ${esc(d['발신인 성명'])}</span>
                                 <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:52px; height:28px;">(인)${sealHtml}</span>
@@ -1011,41 +1292,90 @@
                     return;
                 }
 
+                // 2. 차용증: 금액 자동 한글 변환, 이자율/일 자동 문구, 채무자·채권자 항목별 분리 표
                 if (currentTemplate.id === 'iou') {
+                    const rawNum = parseInt(String(d['차용금액_숫자'] || '').replace(/[^0-9]/g, ''), 10) || 0;
+                    const korAmount = numberToKoreanCurrency(rawNum);
+                    const formattedNum = rawNum > 0 ? rawNum.toLocaleString('ko-KR') : '0';
+                    const amountDisplay = korAmount
+                        ? `금 ${korAmount}원정 (₩${formattedNum})`
+                        : `₩${formattedNum}`;
+
+                    const rateNum = parseFloat(d['이자율']);
+                    const payDay = String(d['이자지급일'] || '').trim();
+                    const interestDisplay = (!isNaN(rateNum) && rateNum > 0)
+                        ? `연 ${rateNum}% (매월 ${payDay || '25'}일 채권자 계좌로 지급)`
+                        : '무이자';
+
+                    const dueDateText = formatKorDate(d['변제_년'], d['변제_월'], d['변제_일']);
+                    const writeDateText = formatKorDate(d['작성_년'], d['작성_월'], d['작성_일']);
+                    const debtorBirthText = formatDotDate(d['채무자_생년_년'], d['채무자_생년_월'], d['채무자_생년_일']);
+
                     sheet.innerHTML = `
                         <div>
                             <div class="doc-title">${esc(currentTemplate.title)}</div>
-                            <div style="text-align:center; font-size:17px; font-weight:700; padding:12px; border:1.5px solid #111827; background:#f8fafc; margin-bottom:12px;">
-                                차용금액 : ${esc(d['차용금액(한글/숫자)'])}
+                            <div style="text-align:center; font-size:16.5px; font-weight:700; padding:11px; border:1.5px solid #111827; background:#f8fafc; margin-bottom:12px;">
+                                차용금액 : ${esc(amountDisplay)}
                             </div>
                             <table class="doc-table">
+                                <colgroup>
+                                    <col style="width: 110px;">
+                                    <col style="width: auto;">
+                                </colgroup>
                                 <tbody>
-                                    <tr><th>이자 약정</th><td>${esc(d['이자약정'])}</td></tr>
-                                    <tr><th>변제 기일</th><td>${esc(d['변제기일'])}</td></tr>
+                                    <tr><th>이자 약정</th><td>${esc(interestDisplay)}</td></tr>
+                                    <tr><th>변제 기일</th><td>${esc(dueDateText)}</td></tr>
                                     <tr><th>변제 방법</th><td>${esc(d['변제방법'])}</td></tr>
                                     <tr><th>특약 사항</th><td style="white-space:pre-wrap;">${esc(d['특약사항'])}</td></tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div style="font-size:14px; line-height:1.9; text-align:center; margin:16px 0;">
+                        <div style="font-size:13.5px; line-height:1.85; text-align:center; margin:14px 0;">
                             위 금액을 채무자가 채권자로부터 틀림없이 차용하였음을 확인하며,<br/>
                             약정한 변제기일까지 위 방법에 따라 어김없이 변제할 것을 확약합니다.
                         </div>
-                        <div class="doc-footer-area" style="text-align:left; padding:0 16px;">
-                            <p style="text-align:center; font-size:14px; margin-bottom:16px;">${esc(d['작성일자'])}</p>
-                            <table class="doc-table" style="font-size:13px;">
+                        <div class="doc-footer-area" style="text-align:left;">
+                            <p style="text-align:center; font-size:14px; margin-bottom:12px;">${esc(writeDateText)}</p>
+                            <table class="doc-table" style="font-size:12.5px;">
+                                <colgroup>
+                                    <col style="width: 72px;">
+                                    <col style="width: 78px;">
+                                    <col style="width: 165px;">
+                                    <col style="width: 78px;">
+                                    <col style="width: auto;">
+                                </colgroup>
                                 <tbody>
                                     <tr>
-                                        <th style="width:120px;">채무자 성명</th>
-                                        <td>
-                                            <div style="display:flex; align-items:center; justify-content:space-between;">
-                                                <span>${esc(d['채무자 성명'])} (${esc(d['채무자 생년월일'])})</span>
-                                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:48px; height:26px; font-weight:700;">(인)${sealHtml}</span>
+                                        <th rowspan="3">채무자</th>
+                                        <th>성 명</th>
+                                        <td colspan="3">
+                                            <div style="display:flex; align-items:center; justify-content:space-between; padding-right:16px;">
+                                                <span style="font-weight:700;">${esc(d['채무자 성명'])}</span>
+                                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:48px; height:24px; font-weight:700;">(인)${sealHtml}</span>
                                             </div>
                                         </td>
                                     </tr>
-                                    <tr><th>채무자 주소</th><td>${esc(d['채무자 주소'])} (연락처: ${esc(d['채무자 연락처'])})</td></tr>
-                                    <tr><th>채권자 귀하</th><td>${esc(d['채권자 성명'])} 귀하 (${esc(d['채권자 주소'])})</td></tr>
+                                    <tr>
+                                        <th>생년월일</th>
+                                        <td>${esc(debtorBirthText)}</td>
+                                        <th>연락처</th>
+                                        <td>${esc(d['채무자 연락처'])}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>주 소</th>
+                                        <td colspan="3">${esc(d['채무자 주소'])}</td>
+                                    </tr>
+                                    <tr>
+                                        <th rowspan="2">채권자</th>
+                                        <th>성 명</th>
+                                        <td><span style="font-weight:700;">${esc(d['채권자 성명'])}</span> 귀하</td>
+                                        <th>연락처</th>
+                                        <td>${esc(d['채권자 연락처'])}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>주 소</th>
+                                        <td colspan="3">${esc(d['채권자 주소'])}</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -1053,73 +1383,160 @@
                     return;
                 }
 
+                // 3. 위임장: 위임인(상단) -> 수임인(중단) -> 위임내용(하단) 단일 통합 표 + 중앙 위임문구 + 하단 작성일자 및 위임인 서명/날인
                 if (currentTemplate.id === 'poa') {
+                    const principalBirthText = formatDotDate(d['위임인_생년_년'], d['위임인_생년_월'], d['위임인_생년_일']);
+                    const agentBirthText = formatDotDate(d['수임인_생년_년'], d['수임인_생년_월'], d['수임인_생년_일']);
+                    const writeDateText = formatKorDate(d['작성_년'], d['작성_월'], d['작성_일']);
+
                     sheet.innerHTML = `
                         <div>
                             <div class="doc-title">${esc(currentTemplate.title)}</div>
-                            <table class="doc-table">
+                            <table class="doc-table" style="font-size:12.5px;">
+                                <colgroup>
+                                    <col style="width: 78px;">
+                                    <col style="width: 86px;">
+                                    <col style="width: 175px;">
+                                    <col style="width: 86px;">
+                                    <col style="width: auto;">
+                                </colgroup>
                                 <tbody>
                                     <tr>
-                                        <th rowspan="3" style="width:125px;">수 임 인<br/>(대리인)</th>
-                                        <th style="width:105px;">성 명</th>
-                                        <td>${esc(d['수임인(대리인) 성명'])}</td>
-                                        <th style="width:105px;">생년월일</th>
-                                        <td>${esc(d['수임인 생년월일'])}</td>
+                                        <th rowspan="3">위임인<br/>(본인)</th>
+                                        <th>성 명</th>
+                                        <td style="font-weight:700;">${esc(d['위임인 성명'])}</td>
+                                        <th>생년월일</th>
+                                        <td>${esc(principalBirthText)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>연락처</th>
+                                        <td colspan="3">${esc(d['위임인 연락처'])}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>주 소</th>
+                                        <td colspan="3">${esc(d['위임인 주소'])}</td>
+                                    </tr>
+                                    <tr>
+                                        <th rowspan="3">수임인<br/>(대리인)</th>
+                                        <th>성 명</th>
+                                        <td style="font-weight:700;">${esc(d['수임인 성명'])}</td>
+                                        <th>생년월일</th>
+                                        <td>${esc(agentBirthText)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>관계</th>
+                                        <td>${esc(d['위임인과의 관계'])}</td>
+                                        <th>연락처</th>
+                                        <td>${esc(d['수임인 연락처'])}</td>
                                     </tr>
                                     <tr>
                                         <th>주 소</th>
                                         <td colspan="3">${esc(d['수임인 주소'])}</td>
                                     </tr>
                                     <tr>
-                                        <th>연 락 처</th>
-                                        <td>${esc(d['수임인 연락처'])}</td>
-                                        <th>위임인과의 관계</th>
-                                        <td>${esc(d['위임인과의 관계'])}</td>
+                                        <th style="height:220px;">위임내용</th>
+                                        <td colspan="4" style="vertical-align:top; padding:14px 16px; line-height:1.8; white-space:pre-wrap;">${esc(d['위임사항'])}</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="doc-body-area">${esc(d['위임사항'])}</div>
+                        <div style="flex:1; display:flex; align-items:center; justify-content:center; text-align:center; font-size:15px; font-weight:600; line-height:1.8; padding:16px 0;">
+                            위 위임인은 상기 수임인에게 위 사항에 관한 일체의 권한을 위임합니다.
+                        </div>
                         <div class="doc-footer-area">
-                            <p style="font-size:14px; margin-bottom:14px;">${esc(d['작성일자'])}</p>
-                            <table class="doc-table" style="font-size:13px; text-align:left;">
-                                <tbody>
-                                    <tr>
-                                        <th rowspan="2" style="width:125px;">위 임 인<br/>(본인)</th>
-                                        <th style="width:105px;">성 명</th>
-                                        <td>
-                                            <div style="display:flex; align-items:center; justify-content:space-between;">
-                                                <span>${esc(d['위임인(본인) 성명'])} (${esc(d['위임인 생년월일'])})</span>
-                                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:48px; height:26px; font-weight:700;">(인)${sealHtml}</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <th>주 소</th>
-                                        <td>${esc(d['위임인 주소'])} (연락처: ${esc(d['위임인 연락처'])})</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <p style="font-size:14.5px; margin-bottom:16px;">${esc(writeDateText)}</p>
+                            <div style="display:inline-flex; align-items:center; gap:10px; font-size:16.5px; font-weight:700;">
+                                <span>위임인 : ${esc(d['위임인 성명'])}</span>
+                                <span style="position:relative; display:inline-flex; align-items:center; justify-content:center; width:54px; height:28px;">(인)${sealHtml}</span>
+                            </div>
                         </div>
                     `;
                     return;
                 }
 
-                const excludeKeys = new Set(['발급일자', '발급기관명', '회사명', '기관주소', '회사주소', '대표자명']);
-                let rowsHtml = '';
-                Object.keys(d).forEach(key => {
-                    if (excludeKeys.has(key)) return;
-                    rowsHtml += `<tr><th>${esc(key)}</th><td style="white-space:pre-wrap;">${esc(d[key])}</td></tr>`;
-                });
-
+                // 4. 인사·노무 서식 4종 (위촉 / 재직 / 해촉 / 경력증명서)
+                const birthStr = formatDotDate(d['생년_년'], d['생년_월'], d['생년_일']);
+                const issueDateStr = formatKorDate(d['발급_년'], d['발급_월'], d['발급_일']);
                 const orgName = d['발급기관명'] || d['회사명'] || '';
                 const orgAddr = d['기관주소'] || d['회사주소'] || '';
                 const ceoName = d['대표자명'] || '';
+
+                let rows = [];
+                if (currentTemplate.id === 'appointment') {
+                    const startStr = formatDotDate(d['위촉시작_년'], d['위촉시작_월'], d['위촉시작_일']);
+                    const endStr = formatDotDate(d['위촉종료_년'], d['위촉종료_월'], d['위촉종료_일']);
+                    rows = [
+                        ['성 명', d['성명']],
+                        ['생년월일', birthStr],
+                        ['주 소', d['주소']],
+                        ['소속 및 직위', d['소속 및 직위']],
+                        ['위촉기간', `${startStr} ~ ${endStr}`],
+                        ['위촉내용', d['위촉내용']],
+                        ['발급용도', d['발급용도']]
+                    ];
+                } else if (currentTemplate.id === 'employment') {
+                    const joinStr = formatDotDate(d['입사_년'], d['입사_월'], d['입사_일']);
+                    rows = [
+                        ['성 명', d['성명']],
+                        ['생년월일', birthStr],
+                        ['주 소', d['주소']],
+                        ['소속부서', d['소속부서']],
+                        ['직 위', d['직위']],
+                        ['입사일자', joinStr],
+                        ['재직기간', `${joinStr} ~ 현재 재직 중`],
+                        ['담당업무', d['담당업무']],
+                        ['발급용도', d['발급용도']]
+                    ];
+                } else if (currentTemplate.id === 'dismissal') {
+                    const startStr = formatDotDate(d['위촉시작_년'], d['위촉시작_월'], d['위촉시작_일']);
+                    const endStr = formatDotDate(d['위촉종료_년'], d['위촉종료_월'], d['위촉종료_일']);
+                    const dismStr = formatDotDate(d['해촉_년'], d['해촉_월'], d['해촉_일']);
+                    rows = [
+                        ['성 명', d['성명']],
+                        ['생년월일', birthStr],
+                        ['주 소', d['주소']],
+                        ['소속/직책', d['소속/직책']],
+                        ['위촉(계약)기간', `${startStr} ~ ${endStr}`],
+                        ['해촉일자', dismStr],
+                        ['해촉사유', d['해촉사유']],
+                        ['발급용도', d['발급용도']]
+                    ];
+                } else if (currentTemplate.id === 'career') {
+                    const startStr = formatDotDate(d['근무시작_년'], d['근무시작_월'], d['근무시작_일']);
+                    const endStr = formatDotDate(d['근무종료_년'], d['근무종료_월'], d['근무종료_일']);
+                    const durStr = calcCareerDurationText(
+                        d['근무시작_년'], d['근무시작_월'], d['근무시작_일'],
+                        d['근무종료_년'], d['근무종료_월'], d['근무종료_일']
+                    );
+                    rows = [
+                        ['성 명', d['성명']],
+                        ['생년월일', birthStr],
+                        ['주 소', d['주소']],
+                        ['최종소속', d['최종소속']],
+                        ['최종직위', d['최종직위']],
+                        ['재직기간', `${startStr} ~ ${endStr} ${durStr}`.trim()],
+                        ['주요경력 및\n담당업무', d['주요경력 및 담당업무']],
+                        ['퇴직사유', d['퇴직사유']],
+                        ['발급용도', d['발급용도']]
+                    ];
+                }
+
+                const rowsHtml = rows.map(([k, v]) =>
+                    `<tr><th style="white-space:pre-wrap;">${esc(k)}</th><td style="white-space:pre-wrap;">${esc(v)}</td></tr>`
+                ).join('');
+
+                const bizNoHtml = d['사업자등록번호']
+                    ? `<div style="font-size:12.5px; color:#374151; margin-bottom:4px;">사업자등록번호 : ${esc(d['사업자등록번호'])}</div>`
+                    : '';
 
                 sheet.innerHTML = `
                     <div>
                         <div class="doc-title">${esc(currentTemplate.title)}</div>
                         <table class="doc-table">
+                            <colgroup>
+                                <col style="width: 135px;">
+                                <col style="width: auto;">
+                            </colgroup>
                             <tbody>${rowsHtml}</tbody>
                         </table>
                     </div>
@@ -1127,7 +1544,8 @@
                         위 사실을 틀림없이 증명합니다.
                     </div>
                     <div class="doc-footer-area">
-                        <p style="font-size:14.5px; margin-bottom:18px;">${esc(d['발급일자'])}</p>
+                        <p style="font-size:14.5px; margin-bottom:16px;">${esc(issueDateStr)}</p>
+                        ${bizNoHtml}
                         <div style="font-size:13px; color:#374151; margin-bottom:6px;">주 소 : ${esc(orgAddr)}</div>
                         <div style="font-size:17px; font-weight:700; margin-bottom:10px;">${esc(orgName)}</div>
                         <div style="display:inline-flex; align-items:center; gap:10px; font-size:16.5px; font-weight:700;">
@@ -1251,7 +1669,7 @@
                 clone.style.boxShadow = 'none';
                 clone.style.width = '794px';
                 clone.style.height = '1123px';
-                clone.style.padding = '18mm 18mm 16mm 18mm';
+                clone.style.padding = '20mm 18mm 24mm 18mm';
                 clone.style.boxSizing = 'border-box';
 
                 const isTableType = ['appointment', 'employment', 'dismissal', 'career', 'iou'].includes(currentTemplate.id);
@@ -1259,7 +1677,7 @@
                     cell.style.verticalAlign = 'middle';
                     if (isTableType) {
                         cell.style.paddingTop = '4px';
-                        cell.style.paddingBottom = '12px';
+                        cell.style.paddingBottom = '11px';
                         cell.style.lineHeight = '1.38';
                     } else {
                         cell.style.paddingTop = '6px';
@@ -1333,11 +1751,6 @@
                 return `${d.getFullYear()}-${mm}-${dd}`;
             }
 
-            /**
-             * 근로기준법 제60조 기준 직원 연차 정밀 계산 함수
-             * - 입사 1년 미만: 1개월 개근 시 1일(최대 11일) 발생, 당해 연도 발생 월차도 기준일까지 실제 개근 개월 수만 정확히 반영
-             * - 입사 1년 이상: 1년차 15일 + 3년차부터 매 2년마다 1일 가산(최대 25일 한도)
-             */
             function calculateEmployeeLeaveStats(emp, baseDateStr) {
                 const join = new Date(emp.joinDate + 'T00:00:00');
                 const base = new Date(baseDateStr + 'T00:00:00');
@@ -1346,12 +1759,11 @@
                     return { tenureText: '입사 전', cumAccrued: 0, cumUsed: 0, cumRemain: 0, yearAccrued: 0, yearUsed: 0, yearRemain: 0 };
                 }
 
-                let years = base.getFullYear() - join.getFullYear();
                 let months = (base.getFullYear() - join.getFullYear()) * 12 + (base.getMonth() - join.getMonth());
                 if (base.getDate() < join.getDate()) {
                     months -= 1;
                 }
-                years = Math.floor(months / 12);
+                const years = Math.floor(months / 12);
                 const remMonths = months % 12;
                 const tenureText = years > 0 ? `${years}년 ${remMonths}개월` : `${remMonths}개월`;
 
@@ -1372,7 +1784,6 @@
                     if (join.getFullYear() === targetYear) {
                         yearAccrued = Math.min(11, Math.max(0, months));
                     } else {
-                        // 전년도 입사 후 아직 1년 미만인 경우: 전년도 말까지 이미 발생한 월차를 제외한 올해 발생 월차만 계산
                         const prevYearEnd = new Date(targetYear - 1, 11, 31);
                         let prevMonths = (prevYearEnd.getFullYear() - join.getFullYear()) * 12 + (prevYearEnd.getMonth() - join.getMonth());
                         if (prevYearEnd.getDate() < join.getDate()) {
@@ -1758,9 +2169,7 @@
                     [templateId]: increment(1),
                     updatedAt: serverTimestamp()
                 }, { merge: true });
-            } catch (err) {
-                // 권한 제한 시 무시
-            }
+            } catch (err) {}
         };
 
         window.resetVisitorStats = async function () {
