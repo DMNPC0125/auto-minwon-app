@@ -528,9 +528,9 @@
             </div>
 
             <!-- 실시간 방문자 통계 요약 카드 -->
-            <div class="space-y-3">
+            <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h4 class="text-sm font-bold text-slate-800">1. 실시간 홈페이지 방문자 및 이용 현황</h4>
+                    <h4 class="text-sm font-bold text-slate-800">1. 당일 실시간 및 누적 방문자 요약</h4>
                     <button type="button" onclick="window.resetVisitorStats()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">
                         방문자 통계 초기화 (0부터 다시 집계)
                     </button>
@@ -556,11 +556,56 @@
                 <div id="statPopularTemplates" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
                     인기 서식 이용 통계 집계 중...
                 </div>
+
+                <!-- 2. 일자별 방문자 수 및 누적 통계 상세 표 -->
+                <div class="space-y-2 pt-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-slate-800">2. 일자별 방문자 수 &amp; 누적 통계 표</h4>
+                        <span class="text-[11px] text-slate-400">최신 날짜순 정렬</span>
+                    </div>
+                    <div class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-center border-collapse">
+                            <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-2.5 px-3">날짜</th>
+                                    <th class="py-2.5 px-3 text-blue-700">당일 순방문자(UV)</th>
+                                    <th class="py-2.5 px-3 text-indigo-700">당일 페이지뷰(PV)</th>
+                                    <th class="py-2.5 px-3 text-emerald-700">누적 순방문자</th>
+                                    <th class="py-2.5 px-3 text-slate-700">누적 페이지뷰</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyStatsTableBody" class="divide-y divide-slate-100 bg-white">
+                                <tr><td colspan="5" class="py-6 text-slate-400">데이터를 불러오는 중입니다...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. 기간별 추이 그래프 (일간 / 주간 / 월간 선택) -->
+                <div class="space-y-2.5 pt-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-slate-800">3. 기간별 방문 추이 그래프</h4>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button type="button" id="chartPeriod-daily" onclick="window.switchStatsChartPeriod('daily')" class="stats-period-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-xs transition">일자별</button>
+                            <button type="button" id="chartPeriod-weekly" onclick="window.switchStatsChartPeriod('weekly')" class="stats-period-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">주별</button>
+                            <button type="button" id="chartPeriod-monthly" onclick="window.switchStatsChartPeriod('monthly')" class="stats-period-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">월별</button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <div class="flex items-center justify-end gap-4 text-[11px] font-semibold">
+                            <span class="inline-flex items-center gap-1.5 text-blue-700"><span class="w-2.5 h-2.5 rounded-xs bg-blue-600 inline-block"></span>순방문자 (UV)</span>
+                            <span class="inline-flex items-center gap-1.5 text-indigo-700"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-400 inline-block"></span>페이지뷰 (PV)</span>
+                        </div>
+                        <div id="visitorStatsChartContainer" class="h-52 flex items-end gap-2 pt-6 pb-2 px-2 overflow-x-auto border-b border-slate-200">
+                            <div class="w-full text-center text-xs text-slate-400 self-center">그래프 데이터를 불러오는 중입니다...</div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- 관리자 요청 게시판 관리 리스트 -->
-            <div class="space-y-3">
-                <h4 class="text-sm font-bold text-slate-800">2. '이 양식이 필요해!' 요청 게시글 관리 (상태 변경 / 답변 / 삭제)</h4>
+            <div class="space-y-3 pt-2 border-t border-slate-200">
+                <h4 class="text-sm font-bold text-slate-800">4. '이 양식이 필요해!' 요청 게시글 관리 (상태 변경 / 답변 / 삭제)</h4>
                 <div id="adminRequestsManageList" class="space-y-3"></div>
             </div>
         </div>
@@ -1759,12 +1804,24 @@
                 clone.style.padding = '20mm 18mm 24mm 18mm';
                 clone.style.boxSizing = 'border-box';
 
+                // html2canvas 캡처 시 테이블 셀(th, td) 텍스트가 아래로 처지는 현상 원천 차단 (flex 수직 정중앙 래핑)
                 clone.querySelectorAll('.doc-table th, .doc-table td').forEach(cell => {
                     if (cell.style.verticalAlign !== 'top') {
+                        const isTh = cell.tagName.toLowerCase() === 'th';
+                        const computedAlign = window.getComputedStyle(cell).textAlign;
+                        const isCenter = isTh || computedAlign === 'center';
+
                         cell.style.verticalAlign = 'middle';
-                        cell.style.paddingTop = '7px';
-                        cell.style.paddingBottom = '7px';
+                        cell.style.paddingTop = '6px';
+                        cell.style.paddingBottom = '6px';
                         cell.style.lineHeight = '1.45';
+
+                        const innerWrap = document.createElement('div');
+                        innerWrap.style.cssText = `display:flex; align-items:center; justify-content:${isCenter ? 'center' : 'flex-start'}; min-height:20px; width:100%; line-height:1.45;`;
+                        while (cell.firstChild) {
+                            innerWrap.appendChild(cell.firstChild);
+                        }
+                        cell.appendChild(innerWrap);
                     }
                 });
 
@@ -2197,6 +2254,8 @@
 
         let currentAdminUser = null;
         let cachedRequests = [];
+        let cachedDailyStats = [];
+        let currentChartPeriod = 'daily';
 
         function escHtml(str) {
             if (!str) return '';
@@ -2283,25 +2342,40 @@
         async function loadAdminVisitorStats() {
             const todayKey = getTodayKstDateKey();
             let todayUv = 0, todayPv = 0, totalUv = 0, totalPv = 0;
+            const rawList = [];
 
             try {
                 const snap = await getDocs(collection(db, "visitor_stats"));
                 snap.forEach(docSnap => {
                     const data = docSnap.data();
+                    const dateStr = docSnap.id;
                     const uv = Number(data.uniqueVisitors) || 0;
                     const pv = Number(data.pageViews) || 0;
                     totalUv += uv;
                     totalPv += pv;
-                    if (docSnap.id === todayKey) {
+                    if (dateStr === todayKey) {
                         todayUv = uv;
                         todayPv = pv;
                     }
+                    rawList.push({ date: dateStr, uv, pv });
+                });
+
+                // 날짜 오름차순 정렬 후 일자별 누적치 계산
+                rawList.sort((a, b) => a.date.localeCompare(b.date));
+                let runUv = 0, runPv = 0;
+                cachedDailyStats = rawList.map(item => {
+                    runUv += item.uv;
+                    runPv += item.pv;
+                    return { ...item, cumUv: runUv, cumPv: runPv };
                 });
 
                 document.getElementById('statTodayUv').innerText = `${todayUv.toLocaleString()}명`;
                 document.getElementById('statTodayPv').innerText = `${todayPv.toLocaleString()}회`;
                 document.getElementById('statTotalUv').innerText = `${totalUv.toLocaleString()}명`;
                 document.getElementById('statTotalPv').innerText = `${totalPv.toLocaleString()}회`;
+
+                renderDailyStatsTable();
+                renderVisitorStatsChart(currentChartPeriod);
 
                 const metaSnap = await getDocs(collection(db, "visitor_meta"));
                 let tplSummary = '아직 집계된 서식 선택 기록이 없습니다.';
@@ -2326,6 +2400,103 @@
             } catch (err) {
                 console.error(err);
             }
+        }
+
+        function renderDailyStatsTable() {
+            const tbody = document.getElementById('dailyStatsTableBody');
+            if (!tbody) return;
+            if (cachedDailyStats.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-slate-400">집계된 일자별 방문 기록이 없습니다.</td></tr>';
+                return;
+            }
+            const descList = [...cachedDailyStats].reverse();
+            tbody.innerHTML = descList.map(row => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2 px-3 font-semibold text-slate-800">${escHtml(row.date)}</td>
+                    <td class="py-2 px-3 font-bold text-blue-700">${row.uv.toLocaleString()}명</td>
+                    <td class="py-2 px-3 font-bold text-indigo-700">${row.pv.toLocaleString()}회</td>
+                    <td class="py-2 px-3 font-semibold text-emerald-700">${row.cumUv.toLocaleString()}명</td>
+                    <td class="py-2 px-3 text-slate-600">${row.cumPv.toLocaleString()}회</td>
+                </tr>
+            `).join('');
+        }
+
+        function getIsoWeekLabel(dateStr) {
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+        }
+
+        window.switchStatsChartPeriod = function (period) {
+            currentChartPeriod = period;
+            document.querySelectorAll('.stats-period-btn').forEach(btn => {
+                btn.className = 'stats-period-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            });
+            const activeBtn = document.getElementById('chartPeriod-' + period);
+            if (activeBtn) {
+                activeBtn.className = 'stats-period-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-xs transition';
+            }
+            renderVisitorStatsChart(period);
+        };
+
+        function renderVisitorStatsChart(period) {
+            const container = document.getElementById('visitorStatsChartContainer');
+            if (!container) return;
+            if (cachedDailyStats.length === 0) {
+                container.innerHTML = '<div class="w-full text-center text-xs text-slate-400 self-center">표시할 통계 데이터가 없습니다.</div>';
+                return;
+            }
+
+            let series = [];
+            if (period === 'daily') {
+                series = cachedDailyStats.slice(-14).map(d => ({
+                    label: d.date.slice(5),
+                    fullLabel: d.date,
+                    uv: d.uv,
+                    pv: d.pv
+                }));
+            } else if (period === 'weekly') {
+                const map = new Map();
+                cachedDailyStats.forEach(d => {
+                    const wk = getIsoWeekLabel(d.date);
+                    const cur = map.get(wk) || { label: wk.slice(2), fullLabel: `${wk}주차`, uv: 0, pv: 0 };
+                    cur.uv += d.uv;
+                    cur.pv += d.pv;
+                    map.set(wk, cur);
+                });
+                series = Array.from(map.values()).slice(-12);
+            } else if (period === 'monthly') {
+                const map = new Map();
+                cachedDailyStats.forEach(d => {
+                    const ym = d.date.slice(0, 7);
+                    const cur = map.get(ym) || { label: ym, fullLabel: `${ym}월`, uv: 0, pv: 0 };
+                    cur.uv += d.uv;
+                    cur.pv += d.pv;
+                    map.set(ym, cur);
+                });
+                series = Array.from(map.values()).slice(-12);
+            }
+
+            const maxVal = Math.max(1, ...series.map(s => Math.max(s.uv, s.pv)));
+            container.innerHTML = series.map(item => {
+                const uvPct = Math.max(4, Math.round((item.uv / maxVal) * 100));
+                const pvPct = Math.max(4, Math.round((item.pv / maxVal) * 100));
+                return `
+                    <div class="flex-1 min-w-[44px] h-full flex flex-col justify-end items-center group relative" title="${escHtml(item.fullLabel)} | 순방문자: ${item.uv}명 / 페이지뷰: ${item.pv}회">
+                        <div class="text-[10px] font-bold text-slate-600 mb-1 whitespace-nowrap">${item.uv}/${item.pv}</div>
+                        <div class="w-full max-w-[34px] h-32 flex items-end justify-center gap-1">
+                            <div style="height:${uvPct}%" class="w-3 bg-blue-600 rounded-t-xs transition-all duration-300 group-hover:bg-blue-500"></div>
+                            <div style="height:${pvPct}%" class="w-3 bg-indigo-400 rounded-t-xs transition-all duration-300 group-hover:bg-indigo-300"></div>
+                        </div>
+                        <div class="text-[10px] font-semibold text-slate-600 mt-1.5 whitespace-nowrap">${escHtml(item.label)}</div>
+                    </div>
+                `;
+            }).join('');
         }
 
         const requestsCol = collection(db, "requests");
