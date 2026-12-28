@@ -22,7 +22,7 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
-    <!-- 상단 공통 헤더 (표준근로계약서 및 전체 서식 페이지 상호 연결) -->
+    <!-- 상단 공통 헤더 (표준근로계약서, 증명서·민사서식, 실무 가이드 및 약관 상호 연결) -->
     <header class="bg-slate-900 text-white shadow-md">
         <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <a href="index.html" class="flex items-center gap-2.5">
@@ -39,6 +39,7 @@
             <nav aria-label="정책 및 메인 이동 메뉴" class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <a href="labor-contract.html" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg transition">표준근로계약서</a>
                 <a href="editor.html" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg border border-slate-700 transition">증명서·민사서식</a>
+                <a href="guides.html" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg border border-slate-700 transition">실무 가이드</a>
                 <a href="terms.html" class="text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg transition">이용약관</a>
                 <a href="privacy.html" class="text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg transition">개인정보처리방침</a>
             </nav>
@@ -48,6 +49,7 @@
     <!-- 본문 콘텐츠 -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
         <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-8 leading-relaxed break-keep">
+            <!-- 상단 타이틀 영역 -->
             <div class="border-b border-slate-100 pb-6 space-y-2">
                 <span class="inline-block bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1 rounded-full">ABOUT SERVICE</span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">각종양식.kr 서비스 소개 및 운영 원칙</h1>
@@ -96,35 +98,38 @@
                 </p>
             </section>
 
-            <!-- 4. 운영자 안내 -->
-            <section class="bg-blue-50/70 border border-blue-200 rounded-xl p-5 space-y-2 text-sm">
-                <h2 class="font-bold text-slate-900">4. 운영자 안내 및 문의 채널</h2>
-                <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
-                    <li><strong>서비스명:</strong> 각종양식.kr (대한민국 대표 무료 민원·업무 서식 생성기)</li>
-                    <li><strong>신규 서식 건의:</strong> 서식 작성기 상단 <strong>[이 양식이 필요해!]</strong> 게시판을 통해 24시간 요청 접수</li>
-                    <li><strong>이메일 문의:</strong> <span class="font-mono text-blue-700">contact@xn--p39an74bk2bn6d.kr</span></li>
+            <!-- 4. 운영자 및 문의 안내 -->
+            <section class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-5 sm:p-6 space-y-3">
+                <h2 class="text-base sm:text-lg font-bold text-blue-950">4. 운영 주체 및 이용 문의</h2>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                    <li><strong>서비스명:</strong> 각종양식.kr (무료 민원·업무 서식 생성기 &amp; 연차 관리 시스템)</li>
+                    <li><strong>운영 주체:</strong> 우야 스튜디오 (WOOYA STUDIO)</li>
+                    <li><strong>운영 목적:</strong> 회원가입 없는 무료 표준 서식 작성 도구 및 법령 기반 실무 작성 가이드 제공</li>
+                    <li><strong>서식 추가 요청 및 제휴 문의:</strong> <a href="index.html" class="text-blue-700 font-semibold underline hover:text-blue-900">메인 페이지 하단 서식 요청 게시판</a>을 통해 의견을 남겨주시면 검토 후 순차적으로 반영합니다.</li>
                 </ul>
             </section>
         </article>
     </main>
 
     <!-- 하단 공통 푸터 -->
-    <footer class="bg-white border-t border-slate-200 mt-10">
-        <div class="max-w-5xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-            <div class="flex flex-wrap items-center gap-3 font-semibold text-slate-700">
-                <a href="index.html" class="hover:text-blue-600">홈</a>
-                <span class="text-slate-300">|</span>
-                <a href="labor-contract.html" class="hover:text-blue-600">표준근로계약서</a>
-                <span class="text-slate-300">|</span>
-                <a href="editor.html" class="hover:text-blue-600">증명서·민사서식</a>
-                <span class="text-slate-300">|</span>
-                <a href="about.html" class="text-blue-700">서비스 소개</a>
-                <span class="text-slate-300">|</span>
-                <a href="terms.html" class="hover:text-blue-600">이용약관 및 면책고지</a>
-                <span class="text-slate-300">|</span>
-                <a href="privacy.html" class="hover:text-blue-600">개인정보처리방침</a>
+    <footer class="bg-slate-900 text-slate-400 text-xs py-8 mt-auto border-t border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div class="font-bold text-slate-200 text-sm">각종양식.kr</div>
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="index.html" class="hover:text-white transition">홈</a>
+                    <a href="labor-contract.html" class="hover:text-white transition">표준근로계약서</a>
+                    <a href="editor.html" class="hover:text-white transition">증명서·민사서식</a>
+                    <a href="guides.html" class="hover:text-white transition">실무 가이드</a>
+                    <a href="about.html" class="text-white font-semibold">서비스 소개</a>
+                    <a href="terms.html" class="hover:text-white transition">이용약관</a>
+                    <a href="privacy.html" class="hover:text-white transition">개인정보처리방침</a>
+                </div>
             </div>
-            <div class="text-[11px] text-slate-400">&copy; 2026 각종양식.kr All rights reserved.</div>
+            <p class="text-[11px] text-slate-500 leading-relaxed break-keep">
+                면책 고지: 본 사이트에서 제공하는 모든 서식과 실무 가이드는 일반적인 행정·노무·민사 업무 편의를 위한 표준 참고 자료입니다. 개별 사안의 특수성이나 법적 분쟁 소지가 있는 경우에는 반드시 변호사, 공인노무사, 법무사 등 전문 자격사의 자문을 받으시기 바랍니다.
+            </p>
+            <p class="text-[11px] text-slate-500">© 각종양식.kr (우야 스튜디오). All rights reserved.</p>
         </div>
     </footer>
 </body>
